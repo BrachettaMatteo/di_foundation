@@ -1,0 +1,36 @@
+name: Dart CI Test
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+  # Configurazione del parametro manuale
+  workflow_dispatch:
+    inputs:
+      dart_version:
+        description: 'Versione dell SDK Dart da usare (es. 3.9.2, 3.5, stable)'
+        required: true
+        default: '3.9.2'
+        type: string
+
+jobs:
+  test-project:
+    runs-on: ubuntu-latest
+    
+    # Usiamo il parametro se presente (avvio manuale), altrimenti il default (push automatico)
+    container:
+      image: dart:${{ github.event.inputs.dart_version || '3.9.2' }}
+
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+
+    - name: Install dependencies
+      run: dart pub get
+
+    - name: Analyze code (Lint)
+      run: dart analyze
+
+    - name: Run tests
+      run: dart test
