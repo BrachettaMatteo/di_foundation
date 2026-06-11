@@ -1,11 +1,10 @@
-name: Dart CI Test
+name: Dart CI and publish release
 
 on:
   push:
     branches: [ main ]
   pull_request:
     branches: [ main ]
-  # Configurazione del parametro manuale
   workflow_dispatch:
     inputs:
       dart_version:
@@ -13,24 +12,128 @@ on:
         required: true
         default: '3.9.2'
         type: string
+      version:
+        description: 'Versione per la release manuale (es. 1.2.3)'
+        required: false
+        type: string
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   test-project:
     runs-on: ubuntu-latest
-    
-    # Usiamo il parametro se presente (avvio manuale), altrimenti il default (push automatico)
+    timeout-minutes: 5
     container:
       image: dart:${{ github.event.inputs.dart_version || '3.9.2' }}
+
+    defaults:
+      run:
+        working-directory: source
 
     steps:
     - name: Checkout code
       uses: actions/checkout@v4
+      with:
+        path: source
+        fetch-depth: 1
+
+    - name: Cache Pub dependencies
+      uses: actions/cache@v4
+      with:
+        path: ~/.pub-cache
+        key: ${{ runner.os }}-dart-${{ hashFiles('source/pubspec.lock') }}
+        restore-keys: |
+          ${{ runner.os }}-dart-
 
     - name: Install dependencies
       run: dart pub get
 
     - name: Analyze code (Lint)
-      run: dart analyze
+      run: dart analyze --fatal-warnings
 
     - name: Run tests
       run: dart test
+
+  release:
+    runs-on: ubuntu-latest
+    needs: test-project
+    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.ref == 'refs/heads/main')
+    
+    permissions:
+      contents: write
+
+    defaults:
+      run:
+        working-directory: source
+
+    steps:
+    - name: Checkout source repo
+      uses: actions/checkout@v4
+      with:
+        path: source
+        fetch-depth: 1
+
+    - name: Extract Version
+      id: get_version
+      run: |
+        if [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ -n "${{ github.event.inputs.version }}" ]; then
+          VERSION="${{ github.event.inputs.version }}"
+        else
+          # Fallback robusto se iniziato da PR o Push senza branch "release/"
+          BRANCH_NAME="${{ github.event.pull_request.head.ref }}"
+          if [[ "$BRANCH_NAME" =~ release/(.*) ]]; then
+            VERSION="${BASH_REMATCH[1]}"
+          else
+            VERSION="1.0.${{ github.run_number }}"
+          fi
+        fi
+        echo "version=${VERSION#v}" >> $GITHUB_OUTPUT
+
+    - name: Generate Release Body
+      id: release_body
+      run: |
+        VERSION="${{ steps.get_version.outputs.version }}"
+        echo "Automated release for version $VERSION" > body.txt
+        
+        if [ -n "${{ github.event.pull_request.body }}" ]; then
+          echo "${{ github.event.pull_request.body }}" > body.txt
+        elif [ -f "CHANGELOG.md" ]; then
+          # Ottimizzazione parsing per estrarre solo la sezione corretta del Changelog
+          awk "/## \[$VERSION\]/{f=1;next}/^## \[/{f=0}f" CHANGELOG.md > body.txt || true
+        fi
+        
+        # Output multiriga sicuro per GitHub Actions
+        DELIM="EOF_$(date +%s)"
+        echo "body<<$DELIM" >> $GITHUB_OUTPUT
+        cat body.txt >> $GITHUB_OUTPUT
+        echo "$DELIM" >> $GITHUB_OUTPUT
+
+    - name: Create GitHub Release
+      env:
+        GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        TAG: 'v${{ steps.get_version.outputs.version }}'
+        BODY: ${{ steps.release_body.outputs.body }}
+      run: |
+        JSON_ASSET="public/docs/api/$TAG.json"
+        FILES_TO_UPLOAD=""
+        
+        if [ -f "$JSON_ASSET" ]; then
+           FILES_TO_UPLOAD="$JSON_ASSET"
+        fi
+
+        echo "Finalizing Release $TAG con i file: $FILES_TO_UPLOAD"
+
+        # Cerca se la release esiste già per evitare fallimenti (se sovrascritta)
+        if gh release view "$TAG" >/dev/null 2>&1; then
+          echo "La release $TAG esiste già. Aggiornamento in corso..."
+          gh release edit "$TAG" --notes "$BODY"
+          [ -n "$FILES_TO_UPLOAD" ] && gh release upload "$TAG" $FILES_TO_UPLOAD --clobber
+        else
+          gh release create "$TAG" \
+            --title "Release $TAG" \
+            --notes "$BODY" \
+            --target main \
+            $FILES_TO_UPLOAD
+        fi
