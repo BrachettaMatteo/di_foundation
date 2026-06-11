@@ -122,14 +122,11 @@ class FailingAsyncApiClientRegistrar extends DiRegistrar {
 
   @override
   List<DiAction> get elements => [
-    asyncAction<FakeAsyncApiClient>(
-      DiPriority.network,
-      () async {
-        // Resolve the dependency from the core layer
-        final _ = resolver.get<FakeConfig>();
-        // Simulate a failure during async initialization
-        throw Exception('network error while initializing with config');
-      },
-    ),
+    asyncAction<FakeAsyncApiClient>(DiPriority.network, () async {
+      // Resolve the dependency from the core layer
+      final _ = resolver.get<FakeConfig>();
+      // Simulate a failure during async initialization
+      throw Exception('network error while initializing with config');
+    }),
   ];
 }

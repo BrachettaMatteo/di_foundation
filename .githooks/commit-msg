@@ -1,0 +1,11 @@
+#!/usr/bin/env sh
+
+echo "📝 Validating commit message standard..."
+
+# Call the official Dart linter on the message
+dart run commitlint_cli --edit "$1"
+if [ $? -ne 0 ]; then
+  echo "❌ Invalid commit message format."
+  echo "💡 Expected format: type(scope): description (e.g., feat: add network layer)"
+  exit 1
+fi

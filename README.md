@@ -1,12 +1,13 @@
 <h1 align="center">
   DI Foundation
 </h1>
+
 <p align="center">
     <img src="https://img.shields.io/badge/Version-0.0.1-orange?style=flat" alt="orange badge illustrated current version 0.0.1 of project"/> 
     <a href="./LICENSE.md">
-    <img src="https://img.shields.io/badge/License-MIT-orange" alt="orange badge illustrated current MIT license"/>
+      <img src="https://img.shields.io/badge/License-MIT-orange" alt="orange badge illustrated current MIT license"/>
     </a>
-    <img src="https://img.shields.io/badge/Dart-%203.9.2%20-blue?style=flat" alt="blue badge illustrated current Dart version 3.9.2  for this project"/>
+    <img src="https://img.shields.io/badge/Dart-%203.9.2%20-blue?style=flat" alt="blue badge illustrated current Dart version 3.9.2 for this project"/>
 </p>
 
 <p align="center">
@@ -91,8 +92,35 @@ AppEnvironment.instance.di.resetByPriority(DiPriority.session);
 
 // Alternatively, destroy and reinitialize a specific priority at runtime
 await AppEnvironment.instance.di.reinitializeByPriority(DiPriority.session);
-
 ```
+
+## Development & Automation
+
+This project enforces high code quality standards through native Git Hooks and a centralized `Makefile`.
+
+### Local Setup
+
+To link the local automated validations (formatting, static analysis, test coverage, and commit message syntax checking), run the following commands once in your terminal:
+
+```bash
+# Redirect Git to read hooks from the tracked repository directory
+git config core.hooksPath .githooks
+
+# Grant execution permissions to the native hook scripts (macOS/Linux)
+chmod +x .githooks/pre-commit
+chmod +x .githooks/commit-msg
+```
+
+### Useful Makefile Targets
+
+You can manage the local development lifecycle using standard `make` shortcuts:
+
+* `make help` — Display all available commands.
+* `make get` — Install project dependencies.
+* `make analyze` — Run the Dart analyzer with strict fatal warning flags.
+* `make coverage` — Run tests and build a structured LCOV report at `./coverage/lcov.info`.
+* `make check` — Run the full local quality suite (format verification, analysis, and coverage).
+* `make clean` — Wipe temporary artifacts, system caches, and previous coverage folders.
 
 ## Contributing
 

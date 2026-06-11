@@ -1,0 +1,18 @@
+#!/usr/bin/env sh
+
+echo "⏳ Running Native Staged Validations..."
+
+# Retrieve only .dart files in the stage
+STAGED_DART_FILES=$(git diff --cached --name-only --diff-filter=ACMR | grep '\.dart$' || true)
+
+if [ -n "$STAGED_DART_FILES" ]; then
+  echo "🔎 Formatting staged Dart files..."
+  dart format $STAGED_DART_FILES
+  git add $STAGED_DART_FILES
+fi
+
+make analyze && make test
+if [ $? -ne 0 ]; then
+  echo "❌ Checks failed. Commit aborted."
+  exit 1
+fi
