@@ -21,7 +21,7 @@
 * **Phase-Based Initialization (Priorities):** Manages synchronous and asynchronous registration based on defined priority levels (`DiPriority`), ensuring that foundational layers are ready before dependent ones.
 * **Independent Registrars (`DiRegistrar`):** Organizes dependencies into cohesive, declarative modules. It allows tracking of registered instances to selectively tear them down.
 * **Granular Reset:** Supports tearing down and resetting individual priorities (e.g., clearing user session data upon logout) without affecting core services.
-* **Isolated Environments (`AppEnvironment`):** Provides distinct configurations for production (`AppEnvironment.production`) and testing (`AppEnvironment.test`), preventing state contamination.
+* **Isolated Environments (`InjectorEnvironment`):** Provides distinct configurations for production (`InjectorEnvironment.production`) and testing (`InjectorEnvironment.test`), preventing state contamination.
 * **Telemetry and Observability:** Enables the use of a `DiObserver` to monitor boot times across different DI phases, component registration, and log initialization errors.
 * **Provider Integration (`DiProviders`):** Offers an abstraction layer to smoothly wrap the application in the required state managers (e.g., Provider, BlocProvider).
 
@@ -50,7 +50,7 @@ In your `main.dart`, configure and initialize the environment before calling `ru
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  final env = AppEnvironment.production(
+  final env = InjectorEnvironment.production(
     stateManagement: AppProviders(), // Define state providers
     resolver: GetItResolver(),       // Your resolver implementation (e.g., using GetIt)
     registrars: [CoreRegistrar(), FeatureRegistrar()],
@@ -71,14 +71,14 @@ For testing purposes, utilize the dedicated environment to isolate the context a
 
 ```dart
 setUp(() {
-  AppEnvironment.test(
+  InjectorEnvironment.test(
     stateManagement: FakeProviders(),
     resolver: FakeResolver(),
     registrars: [FakeRegistrar()],
   );
 });
 
-tearDown(AppEnvironment.reset);
+tearDown(InjectorEnvironment.reset);
 
 ```
 
@@ -88,10 +88,10 @@ One of the core strengths of this package is granular teardown. This is particul
 
 ```dart
 // Resets and unregisters all dependencies related to a specific priority (e.g., session)
-AppEnvironment.instance.di.resetByPriority(DiPriority.session);
+InjectorEnvironment.instance.di.resetByPriority(DiPriority.session);
 
 // Alternatively, destroy and reinitialize a specific priority at runtime
-await AppEnvironment.instance.di.reinitializeByPriority(DiPriority.session);
+await InjectorEnvironment.instance.di.reinitializeByPriority(DiPriority.session);
 ```
 
 ## Development & Automation
