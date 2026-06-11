@@ -1,0 +1,10 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+authors:
+  - family-names: "Brachetta"
+    given-names: "Matteo"
+    orcid: "https://orcid.org/0009-0008-1071-2622"
+title: "DI Foundation: Robust and Orchestrated Dependency Injection for Dart & Flutter"
+version: 0.0.1
+date-released: 2026-06-11
+url: "https://github.com/BrachettaMatteo/di_foundation"

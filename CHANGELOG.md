@@ -1,0 +1,32 @@
+# Changelog
+
+All notable changes to this project will be documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
+and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+---
+
+## [0.1.0] - 2026-06-11
+
+### Added
+
+- **Phased bootstrapping** via `DiPriority` — orchestrates dependency initialization
+  across logical phases, supporting both synchronous and asynchronous registrations
+  with strict ordering guarantees.
+- **Modular registrars** via `DiRegistrar` — isolates registration logic into
+  self-contained, independently testable modules.
+- **Unified resolution boundary** via `DiResolver` — abstract layer over third-party
+  service locators (e.g. `get_it`), keeping library code decoupled from external APIs.
+- **Structured environments** via `InjectorEnvironment` — named factories for
+  production and test contexts, with singleton lifecycle management and
+  reset support to prevent state leaking between tests.
+- **Granular reset and reinitialization** — `resetByPriority`, `reinitializeByPriority`,
+  and `resetRegistrar` allow targeted teardown of specific dependency phases
+  without affecting unrelated services.
+- **Lifecycle telemetry** via `DiObserver` — optional hook for boot progress tracking,
+  phase timing, and error tracing during initialization.
+- **Console observer** (`ConsoleObserver`) — built-in `DiObserver` implementation
+  for development and debug builds.
+
+[0.1.0]: https://github.com/your-org/di_foundation/releases/tag/v0.1.0

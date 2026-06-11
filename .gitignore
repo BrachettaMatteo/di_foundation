@@ -1,0 +1,30 @@
+# Dart & Pub tools
+.dart_tool/
+build/
+
+# Do not commit lockfile for packages/libraries
+pubspec.lock
+
+# Documentation & Coverage
+doc/api/
+/coverage/
+
+# Web compilation output
+*.dart.js
+*.info.json
+*.js
+*.js_
+*.js.deps
+*.js.map
+
+# System files
+.DS_Store
+*.log
+
+# IDEs and editors
+.idea/
+*.iml
+.vscode/
+
+# Environment variables
+.env*
