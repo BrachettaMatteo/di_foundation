@@ -3,6 +3,16 @@
 
 .PHONY: all help get format format-check analyze test check clean
 COVERAGE_DIR = ./coverage
+# Detect operating system
+UNAME_S := $(shell uname -s)
+
+ifeq ($(UNAME_S),Darwin)
+    # Syntax for macOS
+    SED_INPLACE := sed -i ""
+else
+    # Syntax for Linux (e.g., GitHub Actions)
+    SED_INPLACE := sed -i
+endif
 # Default target runs all validation checks
 all: check
 
@@ -50,3 +60,21 @@ check: format-check analyze test ## Run format check, static analysis, and tests
 clean: ## Remove build artifacts and temporary files
 	echo ">>> Cleaning build artifacts and cache..."
 	rm -rf .dart_tool/ .packages pubspec.lock .coverage/ build/
+
+
+# Command to update version in files
+bump-version:
+	@echo "Updating files to version $(VERSION) with date $(DATE)..."
+	
+	# Update pubspec.yaml
+	$(SED_INPLACE) "s/^version:.*/version: $(VERSION)/" pubspec.yaml
+	
+	# Update CITATION.cff
+	$(SED_INPLACE) "s/^version:.*/version: $(VERSION)/" CITATION.cff
+	$(SED_INPLACE) "s/^date-released:.*/date-released: $(DATE)/" CITATION.cff
+	
+	# Update version badge in README.md (Image URL)
+	$(SED_INPLACE) "s/Version-.*-orange/Version-$(VERSION)-orange/" README.md
+	
+	# Update alt text in README.md (translated to English)
+	$(SED_INPLACE) "s/current version .* of project/current version $(VERSION) of project/" README.md

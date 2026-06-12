@@ -5,7 +5,7 @@
 <h1 align="center">DI Foundation</h1>
 
 <p align="center">
-    <img src="https://img.shields.io/badge/Version-0.1.3-orange?style=flat" alt="orange badge illustrated current version 0.0.3 of project"/> 
+    <img src="https://img.shields.io/badge/Version-0.1.4-orange?style=flat" alt="orange badge illustrated current version 0.1.4 of project"/> 
     <a href="./LICENSE.md">
       <img src="https://img.shields.io/badge/License-MIT-orange" alt="orange badge illustrated current MIT license"/>
     </a>
@@ -117,13 +117,27 @@ chmod +x .githooks/commit-msg
 
 You can manage the local development lifecycle using standard `make` shortcuts:
 
-- `make help` — Display all available commands.
-- `make get` — Install project dependencies.
-- `make analyze` — Run the Dart analyzer with strict fatal warning flags.
-- `make coverage` — Run tests and build a structured LCOV report at `./coverage/lcov.info`.
-- `make check` — Run the full local quality suite (format verification, analysis, and coverage).
-- `make clean` — Wipe temporary artifacts, system caches, and previous coverage folders.
 
+Ecco l'aggiornamento per la sezione del tuo `README.md`.
+
+Ho integrato i nuovi target aggiunti nel `Makefile` (`format`, `format-check`, `test` e `bump-version`), riorganizzato l'elenco in modo logico e mantenuto lo stile professionale e pulito del testo originale.
+
+---
+
+### Useful Makefile Targets
+
+You can manage the local development lifecycle using standard `make` shortcuts:
+
+* `make help` — Display all available commands and targets.
+* `make get` — Install project dependencies.
+* `make format` — Automatically format all Dart source code.
+* `make format-check` — Verify if the project code conforms to standard formatting rules.
+* `make analyze` — Run the Dart analyzer with strict fatal warning flags.
+* `make test` — Run the full suite of local unit tests.
+* `make coverage` — Run tests, collect coverage data, and build a structured LCOV report at `./coverage/lcov.info`.
+* `make check` — Run the complete local quality pipeline (format verification, analysis, and tests).
+* `make bump-version VERSION=X.Y.Z DATE=YYYY-MM-DD` — Safely update the project version across `pubspec.yaml`, `CITATION.cff`, and `README.md` badges.
+* `make clean` — Wipe temporary build artifacts, system caches, and previous coverage folders.
 ## Contributing
 
 Feel free to open issues or submit pull requests to contribute to the project.
