@@ -1,11 +1,11 @@
 <p align="center">
-  <img src=".github/assets/logo.svg" alt="DI Foundation" height="120"/>
+  <img src=".github/assets/logo.svg" alt="DI Foundation logo" height="120"/>
 </p>
 
 <h1 align="center">DI Foundation</h1>
 
 <p align="center">
-    <img src="https://img.shields.io/badge/Version-0.1.3-orange?style=flat" alt="orange badge illustrated current version 0.0.1 of project"/> 
+    <img src="https://img.shields.io/badge/Version-0.1.3-orange?style=flat" alt="orange badge illustrated current version 0.0.3 of project"/> 
     <a href="./LICENSE.md">
       <img src="https://img.shields.io/badge/License-MIT-orange" alt="orange badge illustrated current MIT license"/>
     </a>
@@ -20,12 +20,12 @@
 
 ## Key Features
 
-* **Phase-Based Initialization (Priorities):** Manages synchronous and asynchronous registration based on defined priority levels (`DiPriority`), ensuring that foundational layers are ready before dependent ones.
-* **Independent Registrars (`DiRegistrar`):** Organizes dependencies into cohesive, declarative modules. It allows tracking of registered instances to selectively tear them down.
-* **Granular Reset:** Supports tearing down and resetting individual priorities (e.g., clearing user session data upon logout) without affecting core services.
-* **Isolated Environments (`InjectorEnvironment`):** Provides distinct configurations for production (`InjectorEnvironment.production`) and testing (`InjectorEnvironment.test`), preventing state contamination.
-* **Telemetry and Observability:** Enables the use of a `DiObserver` to monitor boot times across different DI phases, component registration, and log initialization errors.
-* **Provider Integration (`DiProviders`):** Offers an abstraction layer to smoothly wrap the application in the required state managers (e.g., Provider, BlocProvider).
+- **Phase-Based Initialization (Priorities):** Manages synchronous and asynchronous registration based on defined priority levels (`DiPriority`), ensuring that foundational layers are ready before dependent ones.
+- **Independent Registrars (`DiRegistrar`):** Organizes dependencies into cohesive, declarative modules. It allows tracking of registered instances to selectively tear them down.
+- **Granular Reset:** Supports tearing down and resetting individual priorities (e.g., clearing user session data upon logout) without affecting core services.
+- **Isolated Environments (`InjectorEnvironment`):** Provides distinct configurations for production (`InjectorEnvironment.production`) and testing (`InjectorEnvironment.test`), preventing state contamination.
+- **Telemetry and Observability:** Enables the use of a `DiObserver` to monitor boot times across different DI phases, component registration, and log initialization errors.
+- **Provider Integration (`DiProviders`):** Offers an abstraction layer to smoothly wrap the application in the required state managers (e.g., Provider, BlocProvider).
 
 ## Getting Started
 
@@ -61,7 +61,7 @@ void main() async {
 
   // Initialize all dependencies in order of priority
   await env.di.init();
-  
+
   runApp(env.di.inject(child: const MyApp()));
 }
 
@@ -117,12 +117,12 @@ chmod +x .githooks/commit-msg
 
 You can manage the local development lifecycle using standard `make` shortcuts:
 
-* `make help` — Display all available commands.
-* `make get` — Install project dependencies.
-* `make analyze` — Run the Dart analyzer with strict fatal warning flags.
-* `make coverage` — Run tests and build a structured LCOV report at `./coverage/lcov.info`.
-* `make check` — Run the full local quality suite (format verification, analysis, and coverage).
-* `make clean` — Wipe temporary artifacts, system caches, and previous coverage folders.
+- `make help` — Display all available commands.
+- `make get` — Install project dependencies.
+- `make analyze` — Run the Dart analyzer with strict fatal warning flags.
+- `make coverage` — Run tests and build a structured LCOV report at `./coverage/lcov.info`.
+- `make check` — Run the full local quality suite (format verification, analysis, and coverage).
+- `make clean` — Wipe temporary artifacts, system caches, and previous coverage folders.
 
 ## Contributing
 
