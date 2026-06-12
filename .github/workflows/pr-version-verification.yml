@@ -1,0 +1,96 @@
+name: PR Version Verification
+
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize]
+
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  verify-version:
+    name: Validate pubspec.yaml & Makefile Integrity
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - name: Checkout Source Code
+        uses: actions/checkout@v4
+        with:
+          path: source
+          fetch-depth: 1 # Fast shallow clone
+
+      - name: Install System Dependencies
+        run: sudo apt-get update && sudo apt-get install -y make git
+
+      # ------------------------------------------------------------------------
+      # LEVEL 1: Version Gate (Fails if the version wasn't bumped)
+      # ------------------------------------------------------------------------
+      - name: Verify Version Update Requirement
+        id: version_check
+        run: |
+          cd source
+          
+          # Extract current version from pubspec.yaml
+          CURRENT_VERSION=$(grep '^version:' pubspec.yaml | awk '{print $2}' | sed 's/+.*//')
+          TARGET_TAG="v$CURRENT_VERSION"
+          echo "Current PR version: $CURRENT_VERSION"
+          
+          # Query remote tags using a fast network lookup
+          TAG_EXISTS=$(git ls-remote --tags origin refs/tags/"$TARGET_TAG")
+          
+          if [ -n "$TAG_EXISTS" ]; then
+            echo "========================================================================"
+            echo "❌ ERROR: VERSION BUMP REQUIRED!"
+            echo "The version '$CURRENT_VERSION' matches an existing release tag ($TARGET_TAG)."
+            echo "Please update the 'version' field in 'pubspec.yaml', commit, and push again."
+            echo "========================================================================"
+            exit 1
+          else
+            echo "✅ SUCCESS: Version '$CURRENT_VERSION' is a unique new increment."
+          fi
+          
+          echo "version=$CURRENT_VERSION" >> $GITHUB_OUTPUT
+
+      # ------------------------------------------------------------------------
+      # LEVEL 2: Build & File Integrity Gate (Fails if the Makefile or targets are broken)
+      # ------------------------------------------------------------------------
+      - name: Test Makefile 'bump-version' Integrity (Dry Run)
+        run: |
+          CURRENT_DATE=$(date +'%Y-%m-%d')
+          cd source
+          
+          echo "Simulating execution of 'make bump-version'..."
+          
+          # Execute the script target. If there are syntax errors, it exits immediately.
+          if ! make bump-version VERSION="${{ steps.version_check.outputs.version }}" DATE="$CURRENT_DATE"; then
+            echo "========================================================================"
+            echo "❌ ERROR: MAKEFILE EXECUTION FAILED!"
+            echo "The 'make bump-version' command failed to run. Check your Makefile syntax."
+            echo "========================================================================"
+            exit 1
+          fi
+          
+          echo "Verifying structural integrity of modified secondary files..."
+          
+          # If git diff is empty, it means the regex replacements found no matching patterns.
+          if git diff --exit-code > /dev/null; then
+            echo "========================================================================"
+            echo "❌ ERROR: INTEGRITY CHECK FAILED!"
+            echo "The 'make bump-version' target ran successfully but modified zero files."
+            echo "Ensure README.md and CITATION.cff contain the expected placeholder strings"
+            echo "so that 'sed' can find and replace them correctly."
+            echo "========================================================================"
+            exit 1
+          else
+            echo "Showcasing simulated changes:"
+            git diff
+            echo "========================================================================"
+            echo "✅ SUCCESS: Makefile dry-run completed. All secondary files aligned correctly."
+            echo "========================================================================"
+          fi
