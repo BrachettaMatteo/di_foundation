@@ -1,6 +1,8 @@
 name: Automated GitHub Release
 
 on:
+  push:
+    branches: [main]
   pull_request:
     branches: [main]
     types: [closed]
@@ -9,6 +11,10 @@ concurrency:
   group: ${{ github.workflow }}-release
 
 jobs:
+  validation:
+    if: github.event.pull_request.merged == true
+    uses: ./.github/workflows/ci.yml
+
   release:
     name: Automated GitHub Release
     runs-on: ubuntu-latest
@@ -122,3 +128,4 @@ jobs:
               --title "Release $TAG" \
               --notes "$BODY" \
               --target main
+          fi
