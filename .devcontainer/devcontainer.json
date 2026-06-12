@@ -25,8 +25,6 @@
     }
   },
 
-  "onCreateCommand": "apt-get update && apt-get install -y --no-install-recommends make build-essential && apt-get clean && rm -rf /var/lib/apt/lists/*",
-  "postCreateCommand": "make get",
-
-  "remoteUser": "root"
+  "onCreateCommand": "apt-get update && apt-get install -y --no-install-recommends make build-essential && apt-get clean && rm -rf /var/lib/apt/lists/* ",
+  "postCreateCommand": "git config core.hooksPath .githooks && chmod +x .githooks/* && make get"
 }
