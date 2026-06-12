@@ -6,13 +6,21 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ---
+
 ## [0.1.3] - 2026-06-12
 
 ### Added
+
 - Add `CONTRIBUTING.md` guide detailing workflow policies and local development guidelines.
 
 ### Fixed
+
 - Fix missing build automation packages and user permission issues inside the Dev Container configuration.
+
+### Changed
+
+- Split the CI workflow into separate validation and automated release pipelines.
+- Optimize the pre-commit hook to skip analysis and testing when only documentation or non-code files are modified.
 
 ## [0.1.2] - 2026-06-12
 
