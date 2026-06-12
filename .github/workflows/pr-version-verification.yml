@@ -23,14 +23,11 @@ jobs:
         uses: actions/checkout@v4
         with:
           path: source
-          fetch-depth: 1 # Fast shallow clone
+          fetch-depth: 1 
 
       - name: Install System Dependencies
         run: sudo apt-get update && sudo apt-get install -y make git
 
-      # ------------------------------------------------------------------------
-      # LEVEL 1: Version Gate (Fails if the version wasn't bumped)
-      # ------------------------------------------------------------------------
       - name: Verify Version Update Requirement
         id: version_check
         run: |
@@ -76,21 +73,21 @@ jobs:
             exit 1
           fi
           
-          echo "Verifying structural integrity of modified secondary files..."
+          echo "Verifying if secondary files were already properly updated by the developer..."
           
-          # If git diff is empty, it means the regex replacements found no matching patterns.
-          if git diff --exit-code > /dev/null; then
+          # If git diff catches changes, it means the developer forgot to update README or CITATION
+          if ! git diff --exit-code > /dev/null; then
             echo "========================================================================"
             echo "❌ ERROR: INTEGRITY CHECK FAILED!"
-            echo "The 'make bump-version' target ran successfully but modified zero files."
-            echo "Ensure README.md and CITATION.cff contain the expected placeholder strings"
-            echo "so that 'sed' can find and replace them correctly."
+            echo "The 'make bump-version' command modified some files during the dry-run."
+            echo "This means you forgot to update README.md or CITATION.cff with the new version/date."
+            echo "Please run 'make bump-version' locally, commit the changes, and push again."
             echo "========================================================================"
+            echo "See missing changes below:"
+            git diff
             exit 1
           else
-            echo "Showcasing simulated changes:"
-            git diff
             echo "========================================================================"
-            echo "✅ SUCCESS: Makefile dry-run completed. All secondary files aligned correctly."
+            echo "✅ SUCCESS: Zero files modified. All secondary files were already perfectly aligned!"
             echo "========================================================================"
           fi
