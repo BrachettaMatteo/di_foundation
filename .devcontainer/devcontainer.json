@@ -1,0 +1,32 @@
+{
+  "name": "di_foundation",
+  "image": "dart:3.9.2",
+
+  "runArgs": ["--name", "di_foundation-dev"],
+
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "Dart-Code.dart-code",
+        "usernamehw.errorlens",
+        "streetsidesoftware.code-spell-checker",
+        "ms-vscode.makefile-tools"
+      ],
+      "settings": {
+        "editor.formatOnSave": true,
+        "editor.defaultFormatter": "Dart-Code.dart-code",
+        "dart.lineLength": 80,
+        "dart.showTodos": true,
+        "[dart]": {
+          "editor.tabSize": 2,
+          "editor.insertSpaces": true
+        }
+      }
+    }
+  },
+
+  "onCreateCommand": "apt-get update && apt-get install -y --no-install-recommends make build-essential && apt-get clean && rm -rf /var/lib/apt/lists/*",
+  "postCreateCommand": "dart pub get",
+
+  "remoteUser": "root"
+}
