@@ -1,0 +1,40 @@
+# CODEOWNERS
+# This file defines who must approve Pull Requests for each part of the repository.
+# Official docs: https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-code-owners
+
+# ---------------------------------------------------------------------------
+# GLOBAL RULE
+# All files in the repository require approval from the owner.
+# To add a maintainer in the future, append their username: @BrachettaMatteo @new-maintainer
+# ---------------------------------------------------------------------------
+
+*   @BrachettaMatteo
+
+# ---------------------------------------------------------------------------
+# FOLDER RULES (optional — customize based on your repo structure)
+# ---------------------------------------------------------------------------
+
+# Main source code
+/lib/   @BrachettaMatteo
+
+# CI/CD configurations and GitHub Actions workflows
+# These files are sensitive — only the owner can approve changes here
+/.github/   @BrachettaMatteo
+
+# ---------------------------------------------------------------------------
+# DART PROJECT — Root configuration files
+# ---------------------------------------------------------------------------
+
+# Package dependencies and metadata (equivalent of package.json in Node.js)
+/pubspec.yaml           @BrachettaMatteo
+
+# Exact versions of installed dependencies — do not alter manually
+/pubspec.lock           @BrachettaMatteo
+
+# Dart linter rules — prevents disabling code quality checks
+/analysis_options.yaml  @BrachettaMatteo
+
+# ---------------------------------------------------------------------------
+# NOTES
+# - The last matching rule wins — put more specific rules at the bottom
+# ---------------------------------------------------------------------------
