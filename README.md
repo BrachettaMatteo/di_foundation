@@ -1,9 +1,11 @@
-<h1 align="center">
-  DI Foundation
-</h1>
+<p align="center">
+  <img src=".github/assets/logo.svg" alt="DI Foundation" height="120"/>
+</p>
+
+<h1 align="center">DI Foundation</h1>
 
 <p align="center">
-    <img src="https://img.shields.io/badge/Version-0.0.2-orange?style=flat" alt="orange badge illustrated current version 0.0.1 of project"/> 
+    <img src="https://img.shields.io/badge/Version-0.1.3-orange?style=flat" alt="orange badge illustrated current version 0.0.1 of project"/> 
     <a href="./LICENSE.md">
       <img src="https://img.shields.io/badge/License-MIT-orange" alt="orange badge illustrated current MIT license"/>
     </a>
