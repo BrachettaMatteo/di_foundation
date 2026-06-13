@@ -1,30 +1,33 @@
-/// A robust, scalable, and orchestrated dependency injection framework for Dart and Flutter.
+/// The Single Source of Truth for architecture and dependency orchestration in Dart and Flutter.
 ///
-/// DI Foundation provides a core ecosystem and interfaces to manage dependency
-/// registration, resolution, and lifecycle, ensuring secure and sequential
-/// initialization through priorities and segregated modules.
+/// DI Foundation is a native ecosystem designed to centralize, govern, and inject every
+/// layer of your software (from network clients to UI state managers), enforcing a strict,
+/// unidirectional 5-phase startup order. It abstracts the Dependency Injection layer,
+/// ensuring zero vendor lock-in by decoupling feature code from underlying DI engines.
 ///
 /// ## Key Features
 ///
-/// - **Phase-Based Initialization:** Manage synchronous and asynchronous registration
-///   based on priority levels ([DiPriority]), ensuring foundational layers are fully
-///   loaded before dependent features boot.
-/// - **Modular Organization:** Group dependencies cleanly by extending [DiRegistrar] to
-///   declare, load, and teardown cohesive dependency groups.
-/// - **Lifecycle & Granular Teardown:** Reset specific dependency scopes (e.g. logging out
-///   a user session) via priority resets, without restarting or affecting core services.
-/// - **Environment Isolation:** Use [InjectorEnvironment] configurations (such as production vs test)
-///   to ensure clean setup patterns and avoid state contamination in unit testing.
-/// - **Telemetry & Observability:** Listen to boot times and registration stages via
-///   [DiObserver] integrations like [ConsoleObserver].
-/// - **State Provider Wrappers:** Seamlessly wrap widget trees using [DiProviders].
+/// - **Rigid 5-Phase Boundaries:** Enforces a unidirectional flow of dependencies
+///   (`core` → `network` → `repository` → `service` → `presentation`) via priority levels ([DiPriority]),
+///   defining boot priority and preventing unregistered dependencies errors.
+/// - **Zero Vendor Lock-in:** Abstracts the underlying DI engine. Switching adapters (e.g., via [DiResolver])
+///   leaves the rest of your codebase 100% intact.
+/// - **Modular Organization:** Groups dependencies cleanly into segregated compartments based on macro-areas
+///   by extending [DiRegistrar] to declare, load, and teardown cohesive dependency groups.
+/// - **Selective & Granular Reset:** Instantly clears and reinitializes entire priority levels or specific
+///   modules on the fly (e.g., wiping presentation states during user logout) without restarting core services.
+/// - **Environment Isolation & Testability:** Uses [InjectorEnvironment] configurations (such as production vs test)
+///   for fast implementation swapping, ensuring clean setups and avoiding state contamination in unit/widget testing.
+/// - **Telemetry & Observability:** Tracks precise boot times and intercepts registration stages by integrating
+///   a custom [DiObserver] (such as `ConsoleObserver`).
+/// - **State Provider Wrappers:** Seamlessly wraps widget trees and integrates state management via [DiProviders].
 library;
 
-import 'src/defaults/console_observer.dart';
 import 'src/domain/observer.dart';
 import 'src/domain/priority.dart';
 import 'src/domain/providers.dart';
 import 'src/domain/registrar.dart';
+import 'src/domain/resolver.dart';
 import 'src/injector_environment.dart';
 
 export 'src/defaults/console_observer.dart';

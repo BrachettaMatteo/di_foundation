@@ -7,12 +7,12 @@ analyzer:
     strict-raw-types: true
 
   errors:
-    # Tratta come errori bloccanti
+    # Treat as blocking errors
     missing_required_param: error
     missing_return: warning
     dead_code: warning
     invalid_override: error
-    # Documentazione pubblica obbligatoria
+    # Mandatory public documentation
     public_member_api_docs: warning
 
   exclude:
@@ -20,7 +20,7 @@ analyzer:
 
 linter:
   rules:
-    # ── Stile e leggibilità ──────────────────────────────────────────────────
+    # ── Style and Readability ────────────────────────────────────────────────
     - camel_case_types
     - camel_case_extensions
     - file_names
@@ -30,7 +30,7 @@ linter:
     - prefer_single_quotes
     - always_put_required_named_parameters_first
 
-    # ── Qualità del codice ───────────────────────────────────────────────────
+    # ── Code Quality ─────────────────────────────────────────────────────────
     - prefer_final_fields
     - prefer_final_locals
     - prefer_final_in_for_each
@@ -45,18 +45,18 @@ linter:
     - throw_in_finally
     - unnecessary_statements
 
-    # ── API pubblica ─────────────────────────────────────────────────────────
+    # ── Public API ───────────────────────────────────────────────────────────
     - public_member_api_docs
     - package_api_docs
     - comment_references
 
-    # ── Sicurezza dei tipi ───────────────────────────────────────────────────
+    # ── Type Safety ──────────────────────────────────────────────────────────
     - avoid_returning_null_for_future
     - avoid_void_async
     - unawaited_futures
     - discarded_futures
 
-    # ── Pattern Dart idiomatici ──────────────────────────────────────────────
+    # ── Idiomatic Dart Patterns ──────────────────────────────────────────────
     - use_super_parameters
     - use_named_constants
     - prefer_constructors_over_static_methods
@@ -65,6 +65,6 @@ linter:
     - avoid_bool_literals_in_conditional_expressions
     - avoid_multiple_declarations_per_line
 
-    # ── Package pub.dev score ────────────────────────────────────────────────
+    # ── pub.dev Package Score ────────────────────────────────────────────────
     - secure_pubspec_urls
     - sort_pub_dependencies

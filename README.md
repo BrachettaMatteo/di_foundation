@@ -8,12 +8,12 @@
   <a href="https://github.com/BrachettaMatteo/di_foundation/actions/workflows/ci.yml">
     <img src="https://github.com/BrachettaMatteo/di_foundation/actions/workflows/ci.yml/badge.svg" alt="CI status badge"/>
   </a>
-  <img src="https://img.shields.io/badge/Version-0.1.5-orange?style=flat" alt="orange badge illustrated current version 0.1.5 of project"/> 
+  <img src="https://img.shields.io/badge/Version-0.1.5-yellow?style=flat" alt="yellow badge illustrated current version 0.1.5 of project"/> 
   <a href="./LICENSE">
-    <img src="https://img.shields.io/badge/license-MIT-orange?style=flat" alt="MIT license badge"/>
+    <img src="https://img.shields.io/badge/license-MIT-green?style=flat" alt="MIT license badge"/>
   </a>
    <img src="https://img.shields.io/badge/Dart-%203.9.2%20-blue?style=flat" alt="Dart SDK minimum version badge"/>
-   <img src="https://img.shields.io/badge/Status-Experimental-critical?style=flat" alt="Experimental status badge"/>
+   <img src="https://img.shields.io/badge/Status-Experimental-yellow?style=flat" alt="Experimental status badge"/>
 </p>
 
 <p align="center">
@@ -39,7 +39,7 @@ The package abstracts the Dependency Injection layer, making your feature code i
 - **Centralized Single Source of Truth:** Every app module (Service, Repository, etc.) is registered in segregated compartments based on macro-areas. You always know exactly where to find and modify a component's initialization.
 - **Zero Vendor Lock-in:** Your features code does not depend on external packages (e.g., `GetIt`). If you decide to change the underlying DI engine, you only need to swap the `DiResolver` adapter. The rest of the codebase remains 100% intact.
 - **Fast Swapping and Testability:** Switching from production to mock implementations is fast and clean, making unit/widget testing straightforward due to isolated environments.
-- **Rigid 5-Phase Boundaries:** Enforces a unidirectional flow of dependencies (`core` ──► `network` ──► `repository` ──► `service` ──► `presentation`), defining boot priority and preventing unregistered dependencies errors.
+- **Rigid 5-Phase Boundaries:** Enforces a unidirectional flow of dependencies (`core` → `network` → `repository` → `service` → `presentation`), defining boot priority and preventing unregistered dependencies errors.
 - **Selective Reset (Logout Management):** Clear and reinitialize entire levels on the fly.
 
 
