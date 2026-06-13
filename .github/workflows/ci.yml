@@ -1,4 +1,4 @@
-name: Dart CI (Pull Request Validation)
+name: CI
 
 on:
   push:
