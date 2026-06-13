@@ -13,7 +13,7 @@
     <img src="https://img.shields.io/badge/license-MIT-orange?style=flat" alt="MIT license badge"/>
   </a>
    <img src="https://img.shields.io/badge/Dart-%203.9.2%20-blue?style=flat" alt="Dart SDK minimum version badge"/>
-   <img src="https://img.shields.io/badge/Status-Sperimentale-critical?style=flat" alt="Experimental status badge"/>
+   <img src="https://img.shields.io/badge/Status-Experimental-critical?style=flat" alt="Experimental status badge"/>
 </p>
 
 <p align="center">
@@ -125,7 +125,9 @@ Track precise boot times and intercept registration errors by registering a cust
 
 ## 🤝 Contributions & Development
 
-Suggestions and contributions from the community are welcome! Please make sure to review our [Contributing Guidelines](https://www.google.com/search?q=CONTRIBUTING.md) regarding our strict Conventional Commits structure before opening a Pull Request.
+We welcome suggestions and contributions from the community! 
+
+Before opening a Pull Request, please consult our [Contribution Guidelines](CONTRIBUTING.md), which describe the development process and how to contribute to the project.
 
 > [!NOTE]
 > This project was developed with the support of AI coding assistants (Claude, GitHub Copilot, etc.) for code generation, reviews, and documentation drafting.
