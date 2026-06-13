@@ -78,3 +78,6 @@ bump-version:
 	
 	# Update alt text in README.md (translated to English)
 	$(SED_INPLACE) "s/current version .* of project/current version $(VERSION) of project/" README.md
+
+	# Update git dependency version ref in README.md
+	$(SED_INPLACE) "s/ref: v.*/ref: v$(VERSION)/" README.md

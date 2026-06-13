@@ -5,8 +5,8 @@
 <h1 align="center">DI Foundation</h1>
 
 <p align="center">
-  <a href="https://github.com/matteobrachetta/di_foundation/actions/workflows/ci.yml">
-    <img src="https://github.com/matteobrachetta/di_foundation/actions/workflows/ci.yml/badge.svg" alt="CI status badge"/>
+  <a href="https://github.com/BrachettaMatteo/di_foundation/actions/workflows/ci.yml">
+    <img src="https://github.com/BrachettaMatteo/di_foundation/actions/workflows/ci.yml/badge.svg" alt="CI status badge"/>
   </a>
   <img src="https://img.shields.io/badge/Version-0.1.4-orange?style=flat" alt="orange badge illustrated current version 0.1.4 of project"/> 
   <a href="./LICENSE">
@@ -51,7 +51,7 @@ Add the package as a dependency in your `pubspec.yaml` file:
 dependencies:
   di_foundation:
     git:
-      url: https://github.com/matteobrachetta/di_foundation.git
+      url: https://github.com/BrachettaMatteo/di_foundation.git
       ref: v0.1.4
 ```
 
