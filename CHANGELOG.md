@@ -17,6 +17,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 - Add `reopened` type to PR trigger in `allow-only-dev`
 - Add `reopened` type to PR trigger in `pr-version-verification`
+- Remove unused package installations and add `postStartCommand` from devcontainer
 
 ## [0.1.5] - 2026-06-13
 
