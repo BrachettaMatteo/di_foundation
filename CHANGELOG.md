@@ -6,6 +6,18 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ---
+## [0.1.6] - 2026-06-14
+
+### Fixed
+- Remove nested `on:` syntax breaking workflow activation
+- Remove `merged==false` condition preventing CI execution
+- Remove reference to non-existent `validation` job in release workflow
+- Replace inline `BODY` env var with `--notes-file` to prevent injection
+
+### Changed
+- Add `reopened` type to PR trigger in `allow-only-dev`
+- Add `reopened` type to PR trigger in `pr-version-verification`
+
 ## [0.1.5] - 2026-06-13
 
 ### Added

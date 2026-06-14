@@ -1,8 +1,6 @@
 name: Automated GitHub Release
 
 on:
-  push:
-    branches: [main]
   pull_request:
     branches: [main]
     types: [closed]
@@ -11,10 +9,6 @@ concurrency:
   group: ${{ github.workflow }}-release
 
 jobs:
-  validation:
-    if: github.event.pull_request.merged == true
-    uses: ./.github/workflows/ci.yml
-
   release:
     name: Automated GitHub Release
     runs-on: ubuntu-latest
@@ -48,17 +42,17 @@ jobs:
 
           if [ -f "CHANGELOG.md" ]; then
             if grep -q "## \[$VERSION\]\|## $VERSION" CHANGELOG.md; then
-              awk "/## \[$VERSION\]|## $VERSION/{f=1;next}/^## \[|^## [0-9]/{f=0}f" CHANGELOG.md > body.txt
-              sed -i -e '/./,$!d' -e :a -e '/^\n*$/{$d;N;ba}' body.txt
-              if [ -s body.txt ]; then
+              awk "/## \[$VERSION\]|## $VERSION/{f=1;next}/^## \[|^## [0-9]/{f=0}f" CHANGELOG.md > body.md
+              sed -i -e '/./,$!d' -e :a -e '/^\n*$/{$d;N;ba}' body.md
+              if [ -s body.md ]; then
                 FOUND_IN_CHANGELOG=true
               fi
             fi
           fi
 
           if [ "$FOUND_IN_CHANGELOG" = false ]; then
-            echo "## Changelog for v$VERSION" > body.txt
-            echo "" >> body.txt
+            echo "## Changelog for v$VERSION" > body.md
+            echo "" >> body.md
             
             LAST_TAG=$(git describe --tags --abbrev=0 2>/dev/null || echo "")
             if [ -n "$LAST_TAG" ]; then
@@ -67,65 +61,31 @@ jobs:
               COMMIT_RANGE="HEAD"
             fi
 
-            echo "### Breaking Changes" > breaking.txt
-            git log $COMMIT_RANGE --grep="^[^:]\+!:" --grep="BREAKING CHANGE" --format="* %s (%h)" >> breaking.txt || true
-            if [ $(wc -l < breaking.txt) -gt 1 ]; then
-              cat breaking.txt >> body.txt
-              echo "" >> body.txt
-            fi
-            rm breaking.txt
-
-            echo "### Features" > feat.txt
-            git log $COMMIT_RANGE --grep="^feat" --format="* %s (%h)" >> feat.txt || true
-            if [ $(wc -l < feat.txt) -gt 1 ]; then
-              cat feat.txt >> body.txt
-              echo "" >> body.txt
-            fi
-            rm feat.txt
-            
-            echo "### Bug Fixes" > fix.txt
-            git log $COMMIT_RANGE --grep="^fix" --format="* %s (%h)" >> fix.txt || true
-            if [ $(wc -l < fix.txt) -gt 1 ]; then
-              cat fix.txt >> body.txt
-              echo "" >> body.txt
-            fi
-            rm fix.txt
-
-            echo "### ⚡ Performance Improvements" > perf.txt
-            git log $COMMIT_RANGE --grep="^perf" --format="* %s (%h)" >> perf.txt || true
-            if [ $(wc -l < perf.txt) -gt 1 ]; then
-              cat perf.txt >> body.txt
-              echo "" >> body.txt
-            fi
-            rm perf.txt
-            
-            echo "### Core Maintenance" > maint.txt
-            git log $COMMIT_RANGE --grep="^docs\|^refactor\|^style\|^test\|^chore\|^ci" --format="* %s (%h)" >> maint.txt || true
-            if [ $(wc -l < maint.txt) -gt 1 ]; then
-              cat maint.txt >> body.txt
-              echo "" >> body.txt
-            fi
-            rm maint.txt
+           for CATEGORY in "Breaking Changes:^[^:]\+!:\|BREAKING CHANGE" "Features:^feat" "Bug Fixes:^fix" "Performance Improvements:^perf" "Core Maintenance:^docs\|^refactor\|^style\|^test\|^chore\|^ci"; do
+              LABEL="${CATEGORY%%:*}"
+              PATTERN="${CATEGORY#*:}"
+              git log $COMMIT_RANGE --grep="$PATTERN" --format="* %s (%h)" > tmp.txt || true
+              if [ -s tmp.txt ]; then
+                echo "### $LABEL" >> body.md
+                cat tmp.txt >> body.md
+                echo "" >> body.md
+              fi
+              rm -f tmp.txt
+            done
           fi
-
-          DELIM="EOF_$(date +%s)"
-          echo "body<<$DELIM" >> $GITHUB_OUTPUT
-          cat body.txt >> $GITHUB_OUTPUT
-          echo "$DELIM" >> $GITHUB_OUTPUT
 
       - name: Publish or Update GitHub Release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TAG: "v${{ steps.get_version.outputs.version }}"
-          BODY: ${{ steps.release_body.outputs.body }}
         run: |
           if gh release view "$TAG" >/dev/null 2>&1; then
             echo "Target release $TAG already exists. Updating release notes..."
-            gh release edit "$TAG" --notes "$BODY"
+            gh release edit "$TAG" --notes-file body.md
           else
             echo "Creating new GitHub release for $TAG..."
             gh release create "$TAG" \
               --title "Release $TAG" \
-              --notes "$BODY" \
+              --notes-file body.md \
               --target main
           fi
