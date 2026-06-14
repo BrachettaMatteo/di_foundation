@@ -2,7 +2,7 @@
   <img src=".github/assets/logo.svg" alt="DI Foundation logo" height="120"/>
 </p>
 
-<h1 align="center">DI Foundation</h1>
+<h1 align="center">DI Foundation Test</h1>
 
 <p align="center">
   <a href="https://github.com/BrachettaMatteo/di_foundation/actions/workflows/ci.yml">
