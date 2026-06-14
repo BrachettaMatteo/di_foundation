@@ -6,7 +6,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ---
-## [0.1.6] - 2026-06-14
+## [0.1.6] - yyyy-mm-dd
 
 ### Fixed
 - Remove nested `on:` syntax breaking workflow activation
@@ -17,7 +17,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 - Add `reopened` type to PR trigger in `allow-only-dev`
 - Add `reopened` type to PR trigger in `pr-version-verification`
-- Remove unused package installations and add `postStartCommand` from devcontainer
+- Remove unused package installations and add `postStartCommand` in devcontainer
+- Convert `ci` and `pr-version-verification` to support `workflow_call`
+- Remove `pull_request` main trigger from `ci` to avoid duplicate runs
+- Serialize PR checks with fail-fast pattern (`branch → version → ci`)
 
 ## [0.1.5] - 2026-06-13
 
