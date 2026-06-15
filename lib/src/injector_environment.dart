@@ -136,5 +136,8 @@ final class InjectorEnvironment<P extends Object> {
   /// Must be called in `tearDown` when using [InjectorEnvironment.test] to prevent
   /// state from leaking between tests.
   // ignore: invalid_use_of_visible_for_testing_member
-  static void reset() => _instance = null;
+  static Future<void> reset() async {
+    await _instance?.di.resolver.resetAll();
+    _instance = null;
+  }
 }

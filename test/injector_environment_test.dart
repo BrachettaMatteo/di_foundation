@@ -48,9 +48,9 @@ void main() {
       expect(InjectorEnvironment.instance, same(second));
     });
 
-    test('reset() clears the singleton — instance throws again', () {
+    test('reset() clears the singleton — instance throws again', () async {
       _makeTestEnv();
-      InjectorEnvironment.reset();
+      await InjectorEnvironment.reset();
       expect(() => InjectorEnvironment.instance, throwsA(isA<StateError>()));
     });
   });
@@ -128,7 +128,7 @@ void main() {
     test('each test gets a fresh environment after tearDown reset', () async {
       final envA = _makeTestEnv(registrars: [CoreOnlyRegistrar()]);
       await envA.di.init();
-      InjectorEnvironment.reset();
+      await InjectorEnvironment.reset();
 
       // Simulate next test
       final envB = _makeTestEnv(registrars: []);

@@ -87,7 +87,7 @@ class FakeResolver implements DiResolver {
   }
 
   @override
-  void resetAll() {
+  Future<void> resetAll() async {
     _instances.clear();
     _factories.clear();
     _asyncFactories.clear();
