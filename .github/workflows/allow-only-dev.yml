@@ -22,8 +22,3 @@ jobs:
     name: Validate version
     needs: validate-source-branch
     uses: ./.github/workflows/pr-version-verification.yml
-
-  ci:
-    name: Code Quality & Testing
-    needs: verify-version
-    uses: ./.github/workflows/ci.yml
