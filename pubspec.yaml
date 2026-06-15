@@ -17,6 +17,9 @@ screenshots:
 environment:
   sdk: ^3.9.2
 
+workspace:
+  - example/greeter_dart
+  
 dependencies:
 
 dev_dependencies:
