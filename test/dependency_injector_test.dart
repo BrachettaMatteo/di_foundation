@@ -11,11 +11,12 @@ DependencyInjector<Object> _makeInjector({
   List<DiRegistrar>? registrars,
   FakeResolver? resolver,
   FakeObserver? observer,
-}) => DependencyInjector(
-  resolver: resolver ?? FakeResolver(),
-  registrars: registrars,
-  observer: observer,
-);
+}) =>
+    DependencyInjector(
+      resolver: resolver ?? FakeResolver(),
+      registrars: registrars,
+      observer: observer,
+    );
 
 void main() {
   late FakeResolver resolver;
@@ -55,9 +56,8 @@ void main() {
       );
       await di.init();
 
-      final registered = trackingObserver.registrations
-          .map((r) => r.$1)
-          .toList();
+      final registered =
+          trackingObserver.registrations.map((r) => r.$1).toList();
       expect(registered, [
         FakeStorage,
         FakeHttpClient,
@@ -123,9 +123,8 @@ void main() {
         );
         await di.init();
 
-        final coreEvents = observer.log
-            .where((e) => e.contains('core'))
-            .toList();
+        final coreEvents =
+            observer.log.where((e) => e.contains('core')).toList();
 
         expect(coreEvents.first, 'phase_start:core');
         expect(coreEvents.last, 'phase_complete:core');
