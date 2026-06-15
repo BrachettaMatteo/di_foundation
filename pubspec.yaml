@@ -15,7 +15,7 @@ screenshots:
     path: .github/assets/social_preview.png
     
 environment:
-  sdk: ^3.9.2
+  sdk: ^3.5.0
 
 workspace:
   - example/greeter_dart
