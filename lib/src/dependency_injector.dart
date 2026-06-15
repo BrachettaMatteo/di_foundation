@@ -53,10 +53,10 @@ class DependencyInjector<P extends Object> {
     DiProvider<P>? provider,
     List<DiRegistrar>? registrars,
     DiObserver? observer,
-  }) : _diProvider = provider ?? EmptyProviders(),
-       _resolver = resolver,
-       _registrars = registrars ?? [],
-       _observer = observer;
+  })  : _diProvider = provider ?? EmptyProviders(),
+        _resolver = resolver,
+        _registrars = registrars ?? [],
+        _observer = observer;
 
   // ─── Boot ────────────────────────────────────────────────────────────────
 

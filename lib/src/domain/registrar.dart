@@ -73,9 +73,8 @@ abstract class DiRegistrar {
     DiResolver resolver, {
     DiObserver? observer,
   }) {
-    final targets = elements
-        .where((e) => e.priority == priority && !e.isAsync)
-        .toList();
+    final targets =
+        elements.where((e) => e.priority == priority && !e.isAsync).toList();
 
     for (final e in targets) {
       unawaited(e.action(resolver, observer: observer));
@@ -88,9 +87,8 @@ abstract class DiRegistrar {
     DiResolver resolver, {
     DiObserver? observer,
   }) async {
-    final targets = elements
-        .where((e) => e.priority == priority && e.isAsync)
-        .toList();
+    final targets =
+        elements.where((e) => e.priority == priority && e.isAsync).toList();
     await Future.wait(
       targets.map((e) => e.action(resolver, observer: observer)),
     );
@@ -110,9 +108,9 @@ abstract class DiRegistrar {
   }) {
     final targets = priority != null
         ? _owned.entries
-              .where((e) => e.value == priority)
-              .map((e) => e.key)
-              .toList()
+            .where((e) => e.value == priority)
+            .map((e) => e.key)
+            .toList()
         : _owned.keys.toList();
 
     for (final key in targets) {

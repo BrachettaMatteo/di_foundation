@@ -9,11 +9,12 @@ import 'fakes/fixtures.dart';
 InjectorEnvironment<Object> _makeTestEnv({
   List<DiRegistrar>? registrars,
   FakeObserver? observer,
-}) => InjectorEnvironment.test(
-  resolver: FakeResolver(),
-  registrars: registrars ?? [],
-  observer: observer,
-);
+}) =>
+    InjectorEnvironment.test(
+      resolver: FakeResolver(),
+      registrars: registrars ?? [],
+      observer: observer,
+    );
 
 void main() {
   // Always reset singleton between tests

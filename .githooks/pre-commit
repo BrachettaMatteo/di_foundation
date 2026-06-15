@@ -7,7 +7,7 @@ STAGED_DART_FILES=$(git diff --cached --name-only --diff-filter=ACMR | grep '\.d
 
 if [ -n "$STAGED_DART_FILES" ]; then
   echo "🔎 Formatting staged Dart files..."
-  dart format $STAGED_DART_FILES
+  make format
   git add $STAGED_DART_FILES
 fi
 
@@ -19,7 +19,7 @@ CHANGES_DETECTED=$?
 if [ $CHANGES_DETECTED -ne 0 ]; then
   echo "🧪 Code changes detected in lib/ or test/. Running Validation Suite..."
   
-  make analyze && make test
+  make check
   if [ $? -ne 0 ]; then
     echo "❌ Checks failed. Commit aborted."
     exit 1

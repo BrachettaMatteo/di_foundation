@@ -70,8 +70,7 @@ final class InjectorEnvironment<P extends Object> {
     DependencyInjector<P>? customDi,
   }) {
     final instance = InjectorEnvironment<P>._(
-      di:
-          customDi ??
+      di: customDi ??
           DependencyInjector<P>(
             provider: provider,
             resolver: resolver,
@@ -121,13 +120,14 @@ final class InjectorEnvironment<P extends Object> {
     DiProvider<P>? provider,
     DiObserver? observer,
     DependencyInjector<P>? customDi,
-  }) => _initialize(
-    provider: provider,
-    resolver: resolver,
-    registrars: registrars,
-    observer: observer,
-    customDi: customDi,
-  );
+  }) =>
+      _initialize(
+        provider: provider,
+        resolver: resolver,
+        registrars: registrars,
+        observer: observer,
+        customDi: customDi,
+      );
 
   // ─── Lifecycle ────────────────────────────────────────────────────────────
 
