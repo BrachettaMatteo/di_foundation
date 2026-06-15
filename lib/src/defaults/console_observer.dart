@@ -1,5 +1,5 @@
-import 'package:di_foundation/src/domain/observer.dart';
-import 'package:di_foundation/src/domain/priority.dart';
+import '../domain/observer.dart';
+import '../domain/priority.dart';
 
 /// A concrete implementation of [DiObserver] that outputs lifecycle telemetry
 /// directly to the system console using standard [print] statements.

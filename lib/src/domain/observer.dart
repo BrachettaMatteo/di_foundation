@@ -1,4 +1,4 @@
-import 'package:di_foundation/src/domain/priority.dart';
+import './priority.dart';
 
 /// Contract for observing lifecycle events emitted by the DI orchestration engine.
 ///

@@ -1,8 +1,9 @@
-import 'package:di_foundation/src/domain/observer.dart';
-import 'package:di_foundation/src/domain/priority.dart';
-import 'package:di_foundation/src/domain/providers.dart';
-import 'package:di_foundation/src/domain/registrar.dart';
-import 'package:di_foundation/src/domain/resolver.dart';
+import './defaults/empty_providers.dart';
+import './domain/observer.dart';
+import './domain/priority.dart';
+import './domain/provider.dart';
+import './domain/registrar.dart';
+import './domain/resolver.dart';
 
 /// The central orchestration engine of the Dependency Injection (DI) ecosystem.
 ///
@@ -30,7 +31,7 @@ import 'package:di_foundation/src/domain/resolver.dart';
 /// ```
 class DependencyInjector<P extends Object> {
   /// The collection of underlying providers wrapping the dependency graph.
-  final DiProviders<P> _diProviders;
+  final DiProvider<P> _diProvider;
 
   /// The list of modules/registrars responsible for declaring individual dependencies.
   final List<DiRegistrar> _registrars;
@@ -45,14 +46,14 @@ class DependencyInjector<P extends Object> {
 
   /// Creates a new [DependencyInjector] instance.
   ///
-  /// Requires a [providers] container, a concrete [resolver],
+  /// Requires a [provider] container, a concrete [resolver],
   /// and accepts optional lists of [registrars] and a lifecycle [observer].
   DependencyInjector({
-    required DiProviders<P> providers,
     required DiResolver resolver,
+    DiProvider<P>? provider,
     List<DiRegistrar>? registrars,
     DiObserver? observer,
-  }) : _diProviders = providers,
+  }) : _diProvider = provider ?? EmptyProviders(),
        _resolver = resolver,
        _registrars = registrars ?? [],
        _observer = observer;
@@ -105,10 +106,10 @@ class DependencyInjector<P extends Object> {
   /// Exposes the underlying [DiResolver] to allow manual service location if needed.
   DiResolver get resolver => _resolver;
 
-  /// Wraps the provided [child] widget or component tree with the configured [DiProviders].
+  /// Wraps the provided [child] widget or component tree with the configured [DiProvider].
   ///
   /// Typically used at the root of the application to inject the dependency context.
-  R inject<R>({required R child}) => _diProviders.wrap<R>(child: child);
+  R inject<R>({required R child}) => _diProvider.wrap<R>(child: child);
 
   // ─── Granular reset ───────────────────────────────────────────────────────
 

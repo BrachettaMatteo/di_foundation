@@ -20,22 +20,23 @@
 ///   for fast implementation swapping, ensuring clean setups and avoiding state contamination in unit/widget testing.
 /// - **Telemetry & Observability:** Tracks precise boot times and intercepts registration stages by integrating
 ///   a custom [DiObserver] (such as `ConsoleObserver`).
-/// - **State Provider Wrappers:** Seamlessly wraps widget trees and integrates state management via [DiProviders].
+/// - **State Provider Wrappers:** Seamlessly wraps widget trees and integrates state management via [DiProvider].
 library;
 
 import 'src/domain/observer.dart';
 import 'src/domain/priority.dart';
-import 'src/domain/providers.dart';
+import 'src/domain/provider.dart';
 import 'src/domain/registrar.dart';
 import 'src/domain/resolver.dart';
 import 'src/injector_environment.dart';
 
 export 'src/defaults/console_observer.dart';
+export 'src/defaults/empty_providers.dart';
 export 'src/dependency_injector.dart';
 export 'src/domain/action_type.dart';
 export 'src/domain/observer.dart';
 export 'src/domain/priority.dart';
-export 'src/domain/providers.dart';
+export 'src/domain/provider.dart';
 export 'src/domain/registrar.dart';
 export 'src/domain/resolver.dart';
 export 'src/injector_environment.dart';

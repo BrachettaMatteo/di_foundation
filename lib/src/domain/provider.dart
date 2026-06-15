@@ -3,7 +3,7 @@
 /// [T] represents the specific provider type utilized by the current framework
 /// (e.g., `BlocProvider` in Flutter). Keeping [T] generic decouples this
 /// interface from concrete state management libraries like `flutter_bloc`.
-abstract interface class DiProviders<T extends Object> {
+abstract interface class DiProvider<T extends Object> {
   /// Returns the list of state management providers to be mounted at the root of the widget tree.
   ///
   /// This is invoked by the `DependenciesInjector` orchestration layer after all
