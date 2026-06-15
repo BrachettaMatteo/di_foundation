@@ -1,8 +1,8 @@
-import 'package:di_foundation/src/dependency_injector.dart';
-import 'package:di_foundation/src/domain/observer.dart';
-import 'package:di_foundation/src/domain/providers.dart';
-import 'package:di_foundation/src/domain/registrar.dart';
-import 'package:di_foundation/src/domain/resolver.dart';
+import './dependency_injector.dart';
+import './domain/observer.dart';
+import './domain/provider.dart';
+import './domain/registrar.dart';
+import './domain/resolver.dart';
 
 /// Encapsulates the full runtime environment configuration of the application.
 ///
@@ -63,9 +63,9 @@ final class InjectorEnvironment<P extends Object> {
   // ─── Shared initializer ───────────────────────────────────────────────────
 
   static InjectorEnvironment<P> _initialize<P extends Object>({
-    required DiProviders<P> providers,
     required DiResolver resolver,
-    required List<DiRegistrar> registrars,
+    List<DiRegistrar>? registrars,
+    DiProvider<P>? provider,
     DiObserver? observer,
     DependencyInjector<P>? customDi,
   }) {
@@ -73,7 +73,7 @@ final class InjectorEnvironment<P extends Object> {
       di:
           customDi ??
           DependencyInjector<P>(
-            providers: providers,
+            provider: provider,
             resolver: resolver,
             registrars: registrars,
             observer: observer,
@@ -92,16 +92,16 @@ final class InjectorEnvironment<P extends Object> {
   /// [observer] is optional — pass a [DiObserver] implementation to receive
   /// telemetry events during boot.
   factory InjectorEnvironment.production({
-    required DiProviders<P> stateManagement,
     required DiResolver resolver,
-    required List<DiRegistrar> registrars,
+    List<DiRegistrar>? registrars,
+    DiProvider<P>? provider,
     DiObserver? observer,
     void Function()? onPreInit,
     DependencyInjector<P>? customDi,
   }) {
     onPreInit?.call();
     return _initialize(
-      providers: stateManagement,
+      provider: provider,
       resolver: resolver,
       registrars: registrars,
       observer: observer,
@@ -116,13 +116,13 @@ final class InjectorEnvironment<P extends Object> {
   /// Skips any production pre-init hooks. Always call [reset] in `tearDown`
   /// to avoid state leaking between tests.
   factory InjectorEnvironment.test({
-    required DiProviders<P> stateManagement,
     required DiResolver resolver,
-    required List<DiRegistrar> registrars,
+    List<DiRegistrar>? registrars,
+    DiProvider<P>? provider,
     DiObserver? observer,
     DependencyInjector<P>? customDi,
   }) => _initialize(
-    providers: stateManagement,
+    provider: provider,
     resolver: resolver,
     registrars: registrars,
     observer: observer,
@@ -136,5 +136,8 @@ final class InjectorEnvironment<P extends Object> {
   /// Must be called in `tearDown` when using [InjectorEnvironment.test] to prevent
   /// state from leaking between tests.
   // ignore: invalid_use_of_visible_for_testing_member
-  static void reset() => _instance = null;
+  static Future<void> reset() async {
+    await _instance?.di.resolver.resetAll();
+    _instance = null;
+  }
 }

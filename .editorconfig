@@ -1,0 +1,20 @@
+# .editorconfig
+root = true
+
+# Global rules for ALL files
+[*]
+charset = utf-8
+end_of_line = lf
+indent_style = space
+indent_size = 2
+insert_final_newline = true
+trim_trailing_whitespace = true
+
+# Exception for Markdown: do not remove trailing whitespace and disable max line length
+[*.md]
+trim_trailing_whitespace = false
+max_line_length = off
+
+# YAML files (pubspec.yaml, analysis_options.yaml)
+[*.{yml,yaml}]
+indent_size = 2

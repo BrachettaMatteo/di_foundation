@@ -61,9 +61,7 @@ clean: ## Remove build artifacts and temporary files
 	echo ">>> Cleaning build artifacts and cache..."
 	rm -rf .dart_tool/ .packages pubspec.lock .coverage/ build/
 
-
-# Command to update version in files
-bump-version:
+bump-version: ## Bump project version and date across all tracked files. Usage: make bump-version VERSION=M.m.p DATE=yyyy-mm-dd
 	@echo "Updating files to version $(VERSION) with date $(DATE)..."
 	
 	# Update pubspec.yaml
@@ -74,7 +72,7 @@ bump-version:
 	$(SED_INPLACE) "s/^date-released:.*/date-released: $(DATE)/" CITATION.cff
 	
 	# Update version badge in README.md (Image URL)
-	$(SED_INPLACE) "s/Version-.*-orange/Version-$(VERSION)-orange/" README.md
+	$(SED_INPLACE) "s/badge\/Version-[0-9.]*-/badge\/Version-$(VERSION)-/" README.md
 	
 	# Update alt text in README.md (translated to English)
 	$(SED_INPLACE) "s/current version .* of project/current version $(VERSION) of project/" README.md

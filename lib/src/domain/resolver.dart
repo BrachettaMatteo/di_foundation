@@ -53,7 +53,7 @@ abstract interface class DiResolver {
   void unregisterByType(Type type, {String? instanceName});
 
   /// Resets the entire locator state.
-  void resetAll();
+  Future<void> resetAll();
 
   /// Awaits all registered asynchronous singletons to complete their initialization.
   Future<void> allReady();

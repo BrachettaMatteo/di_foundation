@@ -5,16 +5,6 @@ import 'fakes/fake_observer.dart';
 import 'fakes/fake_resolver.dart';
 import 'fakes/fixtures.dart';
 
-// ─── Minimal DiProviders stub ─────────────────────────────────────────────────
-
-class _NoopProviders implements DiProviders<Object> {
-  @override
-  List<Object> providers() => [];
-
-  @override
-  R wrap<R>({required R child}) => child;
-}
-
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
 DependencyInjector<Object> _makeInjector({
@@ -22,7 +12,6 @@ DependencyInjector<Object> _makeInjector({
   FakeResolver? resolver,
   FakeObserver? observer,
 }) => DependencyInjector(
-  providers: _NoopProviders(),
   resolver: resolver ?? FakeResolver(),
   registrars: registrars,
   observer: observer,

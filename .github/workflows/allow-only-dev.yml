@@ -2,16 +2,27 @@ name: Allow only dev PRs
 
 on:
   pull_request:
-    branches:
-      - main
+    branches: [main]
+    types: [opened, synchronize, reopened]
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+  
 jobs:
   validate-source-branch:
+    name: Check source branch
     runs-on: ubuntu-latest
     steps:
       - name: Check source branch
         run: |
           if [ "${{ github.head_ref }}" != "dev" ]; then
-            echo "Only PRs from dev are allowed"
+            echo "❌ Only PRs from 'dev' are allowed."
             exit 1
           fi
+          echo "✅ Source branch is 'dev'. OK."
+  
+  verify-version:
+    name: Validate version
+    needs: validate-source-branch
+    uses: ./.github/workflows/pr-version-verification.yml

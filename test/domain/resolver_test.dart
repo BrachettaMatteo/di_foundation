@@ -54,10 +54,10 @@ void main() {
       expect(resolver.isRegisteredByType(FakeStorage), isFalse);
     });
 
-    test('resetAll clears all registrations', () {
+    test('resetAll clears all registrations', () async {
       resolver.registerSingleton<FakeStorage>(FakeStorage());
       resolver.registerLazySingleton<FakeHttpClient>(FakeHttpClient.new);
-      resolver.resetAll();
+      await resolver.resetAll();
       expect(resolver.registeredCount, 0);
     });
 

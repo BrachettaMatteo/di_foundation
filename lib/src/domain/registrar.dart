@@ -1,9 +1,9 @@
 import 'dart:async';
 
-import 'package:di_foundation/src/domain/action_type.dart';
-import 'package:di_foundation/src/domain/observer.dart';
-import 'package:di_foundation/src/domain/priority.dart';
-import 'package:di_foundation/src/domain/resolver.dart';
+import './action_type.dart';
+import './observer.dart';
+import './priority.dart';
+import './resolver.dart';
 
 /// Composite key that uniquely identifies a registration within the container.
 ///

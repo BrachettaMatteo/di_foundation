@@ -2,9 +2,9 @@ name: CI
 
 on:
   push:
-    branches: [main]
+    branches: [main]  
   workflow_call:
-
+  
 env:
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
 
@@ -14,7 +14,6 @@ concurrency:
 
 jobs:
   test-project:
-    if: github.event.pull_request.merged == false
     name: Code Quality & Testing
     runs-on: ubuntu-latest
     timeout-minutes: 5

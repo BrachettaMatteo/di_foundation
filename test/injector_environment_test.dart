@@ -4,23 +4,12 @@ import 'fakes/fake_observer.dart';
 import 'fakes/fake_resolver.dart';
 import 'fakes/fixtures.dart';
 
-// ─── Minimal stubs ────────────────────────────────────────────────────────────
-
-class _FakeProviders implements DiProviders<Object> {
-  @override
-  List<Object> providers() => [];
-
-  @override
-  R wrap<R>({required R child}) => child;
-}
-
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
 InjectorEnvironment<Object> _makeTestEnv({
   List<DiRegistrar>? registrars,
   FakeObserver? observer,
 }) => InjectorEnvironment.test(
-  stateManagement: _FakeProviders(),
   resolver: FakeResolver(),
   registrars: registrars ?? [],
   observer: observer,
@@ -48,9 +37,9 @@ void main() {
       expect(InjectorEnvironment.instance, same(second));
     });
 
-    test('reset() clears the singleton — instance throws again', () {
+    test('reset() clears the singleton — instance throws again', () async {
       _makeTestEnv();
-      InjectorEnvironment.reset();
+      await InjectorEnvironment.reset();
       expect(() => InjectorEnvironment.instance, throwsA(isA<StateError>()));
     });
   });
@@ -61,7 +50,6 @@ void main() {
     test('onPreInit is called before the injector is constructed', () {
       var called = false;
       InjectorEnvironment.production(
-        stateManagement: _FakeProviders(),
         resolver: FakeResolver(),
         registrars: [],
         onPreInit: () => called = true,
@@ -72,7 +60,6 @@ void main() {
     test('onPreInit is optional — omitting it does not throw', () {
       expect(
         () => InjectorEnvironment.production(
-          stateManagement: _FakeProviders(),
           resolver: FakeResolver(),
           registrars: [],
         ),
@@ -82,12 +69,8 @@ void main() {
 
     test('customDi overrides the default injector', () {
       final resolver = FakeResolver();
-      final customDi = DependencyInjector<Object>(
-        providers: _FakeProviders(),
-        resolver: resolver,
-      );
+      final customDi = DependencyInjector<Object>(resolver: resolver);
       final env = InjectorEnvironment.production(
-        stateManagement: _FakeProviders(),
         resolver: FakeResolver(), // this one should be ignored
         registrars: [],
         customDi: customDi,
@@ -128,7 +111,7 @@ void main() {
     test('each test gets a fresh environment after tearDown reset', () async {
       final envA = _makeTestEnv(registrars: [CoreOnlyRegistrar()]);
       await envA.di.init();
-      InjectorEnvironment.reset();
+      await InjectorEnvironment.reset();
 
       // Simulate next test
       final envB = _makeTestEnv(registrars: []);
