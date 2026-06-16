@@ -6,7 +6,7 @@
 
 <p align="center">
   <a href="https://github.com/BrachettaMatteo/di_foundation/actions/workflows/ci.yml">
-    <img src="https://github.com/BrachettaMatteo/di_foundation/actions/workflows/ci.yml/badge.svg" alt="CI status badge"/>
+    <img src="https://github.com/BrachettaMatteo/di_foundation/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI status badge"/>
   </a>
   <img src="https://img.shields.io/badge/Version-0.1.8-yellow?style=flat" alt="yellow badge illustrated current version 0.1.8 of project"/> 
   <a href="./LICENSE">
@@ -23,6 +23,7 @@
 <p align="center">
   <img src=".github/assets/social_preview.png" alt="DI Foundation Feature Preview" width="100%" style="border-radius: 8px;"/>
 </p>
+
 
 > [!WARNING]
 > **Project Status: Experimental** - This package is undergoing final architectural validation. Feedback and bug reports are highly appreciated!
@@ -86,8 +87,8 @@ void main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
   final env = InjectorEnvironment.production(
-    stateManagement: AppProviders(),
-    resolver: GetItResolver(), // Your implementation adapter of DiResolver
+    resolver: GetItResolver(),
+    provider: AppProviders(),
     registrars: [CoreRegistrar()],
   );
 
@@ -108,18 +109,22 @@ final storage = InjectorEnvironment.instance.di.resolver.get<IStorage>();
 
 ### Granular Reset (Session & Logout Management)
 
-Upon user logout, you can instantly clear all session/UI-related dependencies or state managers, preserving the integrity of global core modules without restarting the runtime:
+Upon user logout, you can instantly clear session-specific or UI-related dependencies and state managers. This preserves the integrity of your global core modules without needing to restart the application runtime:
+
+#### Reset By Priority
+Clear all dependencies registered under a specific priority tier (e.g., clearing the entire presentation layer upon logout):
+```dart
+InjectorEnvironment.instance.di.resetByPriority(DiPriority.presentation);
+```
+
+#### Registrar Reset
+Completely teardown and reset a single registrar module (e.g., a specific feature or session-scoped registrar):
 
 ```dart
-// Reset all dependencies registered at the presentation level
-InjectorEnvironment.instance.di.resetByPriority(DiPriority.presentation);
-
-// Or completely reset a single registrar module (e.g. a session/feature registrar)
 InjectorEnvironment.instance.di.resetRegistrar(repositoryRegistrar);
 ```
 
 ### Telemetry and Observability
-
 Track precise boot times and intercept registration errors by registering a custom `DiObserver` (such as the default `ConsoleObserver`).
 
 

@@ -9,14 +9,14 @@ import './domain/resolver.dart';
 /// Acts as a controlled singleton provider for the [DependencyInjector],
 /// exposing two named factories for production and test contexts.
 ///
-/// ### Setup in `main.dart`:
+/// **Setup** in `main.dart`:
 /// ```dart
 /// void main() async {
 ///   WidgetsFlutterBinding.ensureInitialized();
 ///
 ///   final env = InjectorEnvironment.production(
-///     stateManagement: AppProviders(),
 ///     resolver: GetItResolver(),
+///     provider: AppProviders(),
 ///     registrars: [CoreRegistrar(), NetworkRegistrar()],
 ///     observer: kDebugMode ? ConsoleObserver() : null,
 ///   );
@@ -26,12 +26,12 @@ import './domain/resolver.dart';
 /// }
 /// ```
 ///
-/// ### Setup in tests:
+/// **Setup** in tests:
 /// ```dart
 /// setUp(() {
 ///   InjectorEnvironment.test(
-///     stateManagement: FakeProviders(),
 ///     resolver: FakeResolver(),
+///     provider: FakeProviders(),
 ///     registrars: [FakeRegistrar()],
 ///   );
 /// });
@@ -60,8 +60,6 @@ final class InjectorEnvironment<P extends Object> {
 
   InjectorEnvironment._({required this.di});
 
-  // ─── Shared initializer ───────────────────────────────────────────────────
-
   static InjectorEnvironment<P> _initialize<P extends Object>({
     required DiResolver resolver,
     List<DiRegistrar>? registrars,
@@ -81,8 +79,6 @@ final class InjectorEnvironment<P extends Object> {
     _instance = instance;
     return instance;
   }
-
-  // ─── Production factory ───────────────────────────────────────────────────
 
   /// Builds the environment for production or development runtime.
   ///
@@ -108,8 +104,6 @@ final class InjectorEnvironment<P extends Object> {
     );
   }
 
-  // ─── Test factory ─────────────────────────────────────────────────────────
-
   /// Builds an isolated environment for unit and widget tests.
   ///
   /// Skips any production pre-init hooks. Always call [reset] in `tearDown`
@@ -128,8 +122,6 @@ final class InjectorEnvironment<P extends Object> {
         observer: observer,
         customDi: customDi,
       );
-
-  // ─── Lifecycle ────────────────────────────────────────────────────────────
 
   /// Resets the singleton instance.
   ///

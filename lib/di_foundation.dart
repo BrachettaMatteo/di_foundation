@@ -31,7 +31,7 @@ import 'src/domain/resolver.dart';
 import 'src/injector_environment.dart';
 
 export 'src/defaults/console_observer.dart';
-export 'src/defaults/empty_providers.dart';
+export 'src/defaults/empty_provider.dart';
 export 'src/dependency_injector.dart';
 export 'src/domain/action_type.dart';
 export 'src/domain/observer.dart';
