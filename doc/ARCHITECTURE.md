@@ -4,11 +4,7 @@
 > It is designed to allow AI assistants and developers to fully understand the project's
 > structure, design decisions, public API, and internal mechanics from a single file.
 
----
-
-## 1. Project Identity
-
-| Field | Value |
+## Project Identity | Field | Value |
 |-------|-------|
 | **Name** | `di_foundation` |
 | **Version** | `0.1.5` |
@@ -26,19 +22,13 @@ It is NOT a Service Locator itself — it **governs** any underlying Service Loc
 through an abstraction layer (`DiResolver`), enforcing a strict 5-phase startup order and modular
 dependency organization.
 
-### Core Philosophy
-
-1. **Single Source of Truth** — Every dependency is declared in segregated `DiRegistrar` modules.
-2. **Zero Vendor Lock-in** — Feature code never imports `get_it` or any third-party DI library.
-   Swap the `DiResolver` adapter and the entire codebase stays intact.
+### Core Philosophy **Single Source of Truth** — Every dependency is declared in segregated `DiRegistrar` modules.
+2. **Zero Vendor Lock-in** — Feature code never imports `get_it` or any third-party DI library. Swap the `DiResolver` adapter and the entire codebase stays intact.
 3. **Rigid Layered Architecture** — Dependencies flow strictly `core → network → repository → service → presentation`.
 4. **Selective Lifecycle** — Reset/reinitialize entire layers or individual modules at runtime (e.g., logout).
 5. **Observability** — Full boot telemetry via pluggable `DiObserver`.
 
----
-
-## 2. Directory Structure
-
+## Directory Structure 
 ```
 di_foundation/
 ├── lib/
@@ -50,14 +40,14 @@ di_foundation/
 │       │   ├── action_type.dart        # DiAction typedef (record type)
 │       │   ├── observer.dart           # DiObserver interface
 │       │   ├── priority.dart           # DiPriority enum (5 levels)
-│       │   ├── providers.dart          # DiProviders<T> interface
+│       │   ├── provider.dart           # DiProvider<T> interface
 │       │   ├── registrar.dart          # DiRegistrar abstract class
 │       │   └── resolver.dart           # DiResolver interface
-│       ├── dependency_injector.dart     # DependencyInjector<P> — orchestration engine
-│       └── injector_environment.dart    # InjectorEnvironment<P> — singleton environment
+│       ├── dependency_injector.dart    # DependencyInjector<P> — orchestration engine
+│       └── injector_environment.dart   # InjectorEnvironment<P> — singleton environment
 ├── test/
-│   ├── dependency_injector_test.dart    # Unit tests for DependencyInjector
-│   ├── injector_environment_test.dart   # Unit tests for InjectorEnvironment
+│   ├── dependency_injector_test.dart   # Unit tests for DependencyInjector
+│   ├── injector_environment_test.dart  # Unit tests for InjectorEnvironment
 │   ├── domain/
 │   │   ├── registrar_test.dart         # Unit tests for DiRegistrar
 │   │   └── resolver_test.dart          # Unit tests for DiResolver contract
@@ -77,34 +67,15 @@ di_foundation/
 └── Makefile                            # Dev automation (test, coverage, lint)
 ```
 
----
+## API Reference All core components are exported through the main barrel file.
 
-## 3. Public API — Complete Reference
+### `DiPriority` (enum) 
+Defines the strict 5-phase sequential boot pipeline.
 
-All public types are exported from the barrel file `lib/di_foundation.dart`.
+* **Invariants:** Higher tiers may depend on lower tiers; reverse or cross-layer dependencies strictly fail static analysis or runtime injection.
+* **Values:** `core` → `network` → `repository` → `service` → `presentation`.
 
-### 3.1 `DiPriority` (enum)
-
-**File:** [`lib/src/domain/priority.dart`](lib/src/domain/priority.dart)
-
-Defines the strict 5-phase boot order. Enum values are iterated sequentially during `init()`.
-Higher tiers may depend on lower tiers; reverse dependencies are prohibited.
-
-```dart
-enum DiPriority {
-  core,          // Infrastructure: storage, device info, config
-  network,       // HTTP clients, interceptors, WebSocket managers
-  repository,    // Data layer: API repos, local cache repos
-  service,       // Business logic: use cases, domain services
-  presentation,  // UI state: BLoCs, Cubits, ViewModels
-}
-```
-
-### 3.2 `DiAction` (typedef — record type)
-
-**File:** [`lib/src/domain/action_type.dart`](lib/src/domain/action_type.dart)
-
-A single registration action. Produced by `DiRegistrar`'s builder methods.
+### `DiAction` (typedef — record type) - A single registration action. Produced by `DiRegistrar`'s builder methods.
 
 ```dart
 typedef DiAction = ({
@@ -112,16 +83,13 @@ typedef DiAction = ({
   DiPriority priority,
   bool isAsync,
 });
+
 ```
 
-### 3.3 `DiResolver` (abstract interface)
-
-**File:** [`lib/src/domain/resolver.dart`](lib/src/domain/resolver.dart)
-
-The **Service Locator abstraction**. Concrete implementations wrap third-party DI libraries.
+### `DiResolver` (abstract interface) - The **Service Locator abstraction**. Concrete implementations wrap third-party DI libraries.
 
 | Method | Description |
-|--------|-------------|
+| --- | --- |
 | `registerSingleton<T>(T instance, {String? instanceName})` | Eager singleton (pre-instantiated) |
 | `registerLazySingleton<T>(T Function() factory, {String? instanceName})` | Lazy singleton (created on first `get()`) |
 | `registerSingletonAsync<T>(Future<T> Function() factory, {String? instanceName})` | Async singleton (I/O init) |
@@ -137,31 +105,29 @@ The **Service Locator abstraction**. Concrete implementations wrap third-party D
 
 **Key design:** supports **named instances** (`instanceName`) for multiple registrations of the same type.
 
-### 3.4 `DiRegistrar` (abstract class)
-
-**File:** [`lib/src/domain/registrar.dart`](lib/src/domain/registrar.dart)
-
+### `DiRegistrar` (abstract class) 
 The **modular registration unit**. Each concrete registrar declares a cohesive group of dependencies.
 
 #### Must override:
 
 ```dart
 List<DiAction> get elements;
+
 ```
 
 #### Builder methods (provided by base class):
 
 | Method | Registration Type | `isAsync` |
-|--------|------------------|-----------|
+| --- | --- | --- |
 | `syncAction<T>(DiPriority, T Function() factory, {String? instanceName})` | `registerLazySingleton` | `false` |
 | `syncEagerAction<T>({required DiPriority priority, required T instance, String? instanceName})` | `registerSingleton` | `false` |
 | `asyncAction<T>(DiPriority, Future<T> Function() factory, {String? instanceName})` | `registerSingletonAsync` | `true` |
 
 #### Internal mechanics:
 
-- **Ownership tracking:** Every registration creates a `_DiOwnerKey(Type, instanceName?)` stored in `_owned` map.
-- **`reset(resolver, {priority?})`:** Unregisters owned types. If `priority` is specified, only that layer is removed.
-- Named instances are tracked independently — two `IStorage` under different names coexist and reset independently.
+* **Ownership tracking:** Every registration creates a `_DiOwnerKey(Type, instanceName?)` stored in `_owned` map.
+* **`reset(resolver, {priority?})`:** Unregisters owned types. If `priority` is specified, only that layer is removed.
+* Named instances are tracked independently — two `IStorage` under different names coexist and reset independently.
 
 #### Example:
 
@@ -176,25 +142,17 @@ class CoreRegistrar extends DiRegistrar {
 }
 ```
 
-### 3.5 `DiObserver` (abstract interface)
-
-**File:** [`lib/src/domain/observer.dart`](lib/src/domain/observer.dart)
-
-Lifecycle telemetry hooks. Fully optional.
+### `DiObserver` (abstract interface) - Lifecycle telemetry hooks. Fully optional.
 
 | Callback | When |
-|----------|------|
+| --- | --- |
 | `onPhaseStart(DiPriority)` | Before sync registrations begin for a phase |
 | `onPhaseComplete(DiPriority, Duration)` | After both sync + async registrations complete |
 | `onRegister(Type, DiPriority, {required bool isAsync})` | Each successful registration |
 | `onReset(Type)` | Each unregistration during reset |
 | `onError(Object, StackTrace, DiPriority)` | Unhandled error in a phase |
 
-### 3.6 `ConsoleObserver` (default implementation)
-
-**File:** [`lib/src/defaults/console_observer.dart`](lib/src/defaults/console_observer.dart)
-
-A ready-to-use `DiObserver` that prints formatted telemetry to stdout:
+### `ConsoleObserver` (default implementation) - A ready-to-use `DiObserver` that prints formatted telemetry to stdout:
 
 ```
 [DI] ▶ core
@@ -203,14 +161,10 @@ A ready-to-use `DiObserver` that prints formatted telemetry to stdout:
 [DI] ✓ core — 12ms
 ```
 
-### 3.7 `DiProviders<T>` (abstract interface)
-
-**File:** [`lib/src/domain/providers.dart`](lib/src/domain/providers.dart)
-
-Wraps the widget tree with state management providers. Generic over the provider type `T`.
+### `DiProvider<T>` (abstract interface) - Wraps the widget tree with state management providers. Generic over the provider type `T`.
 
 ```dart
-abstract interface class DiProviders<T extends Object> {
+abstract interface class DiProvider<T extends Object> {
   List<T> providers();                    // List of state providers to mount
   R wrap<R>({required R child});          // Wrap a widget tree with providers
 }
@@ -219,18 +173,14 @@ abstract interface class DiProviders<T extends Object> {
 **Usage context:** In Flutter, `T` could be `BlocProvider`, `ChangeNotifierProvider`, etc.
 In pure Dart, a no-op implementation returns the child as-is.
 
-### 3.8 `DependencyInjector<P>` (class)
-
-**File:** [`lib/src/dependency_injector.dart`](lib/src/dependency_injector.dart)
-
-The **central orchestration engine**. Coordinates phased boot, resolution, reset, and re-init.
+### `DependencyInjector<P>` (class) - The **central orchestration engine**. Coordinates phased boot, resolution, reset, and re-init.
 
 #### Constructor:
 
 ```dart
-DependencyInjector({
-  required DiProviders<P> providers,
+DependencyInjector({ 
   required DiResolver resolver,
+  DiProvider<P>? provider,
   List<DiRegistrar>? registrars,
   DiObserver? observer,
 })
@@ -239,34 +189,30 @@ DependencyInjector({
 #### Key methods:
 
 | Method | Description |
-|--------|-------------|
+| --- | --- |
 | `Future<void> init()` | Sequential boot across all 5 `DiPriority` phases |
 | `DiResolver get resolver` | Exposes the underlying resolver for manual resolution |
-| `R inject<R>({required R child})` | Wraps child with `DiProviders.wrap()` |
+| `R inject<R>({required R child})` | Wraps child with `DiProvider.wrap()` |
 | `void resetByPriority(DiPriority)` | Teardown all registrations at a specific priority |
 | `Future<void> reinitializeByPriority(DiPriority)` | Reset + re-register a priority layer |
 | `void resetRegistrar(DiRegistrar)` | Full reset of a single registrar (all its priorities) |
 
-#### `init()` boot sequence per phase:
+#### `init()` boot sequence per phase: ```
 
-```
 for each DiPriority:
-  1. observer.onPhaseStart(priority)
-  2. registrar.register(priority, resolver)     ← sync registrations
-  3. await resolver.allReady()                   ← sync barrier
-  4. await registrar.registerAsync(priority, ...) ← async registrations (parallel)
-  5. await resolver.allReady()                   ← async barrier
-  6. observer.onPhaseComplete(priority, elapsed)
+
+1. observer.onPhaseStart(priority)
+2. registrar.register(priority, resolver)     ← sync registrations
+3. await resolver.allReady()                   ← sync barrier
+4. await registrar.registerAsync(priority, ...) ← async registrations (parallel)
+5. await resolver.allReady()                   ← async barrier
+6. observer.onPhaseComplete(priority, elapsed)
+
 ```
 
 Errors are caught, forwarded to `observer.onError()`, then rethrown.
 
-### 3.9 `InjectorEnvironment<P>` (final class — singleton)
-
-**File:** [`lib/src/injector_environment.dart`](lib/src/injector_environment.dart)
-
-A controlled singleton wrapper around `DependencyInjector`. Provides two named constructors for
-different runtime contexts.
+### `InjectorEnvironment<P>` (final class — singleton) A controlled singleton wrapper around `DependencyInjector`. Provides two named constructors for different runtime contexts.
 
 #### Factories:
 
@@ -278,13 +224,14 @@ different runtime contexts.
 #### Shared parameters:
 
 ```dart
-{
-  required DiProviders<P> stateManagement,
-  required DiResolver resolver,
+{ 
   required List<DiRegistrar> registrars,
+  DiResolver resolver,
+  DiProvider<P>? provider,
   DiObserver? observer,
   DependencyInjector<P>? customDi,  // Override with custom injector
 }
+
 ```
 
 #### Global access:
@@ -293,13 +240,10 @@ different runtime contexts.
 InjectorEnvironment.instance       // Throws StateError if not initialized
 InjectorEnvironment.instance.di    // The DependencyInjector instance
 InjectorEnvironment.reset()        // Nullify singleton (required in test tearDown)
+
 ```
 
----
-
-## 4. Architecture Diagrams
-
-### 4.1 Dependency Flow (Boot Order)
+## Architecture Diagrams ### Dependency Flow (Boot Order)
 
 ```mermaid
 graph LR
@@ -313,9 +257,10 @@ graph LR
     style C fill:#FF9800,color:#fff
     style D fill:#9C27B0,color:#fff
     style E fill:#F44336,color:#fff
+
 ```
 
-### 4.2 Class Relationships
+### Class Relationships
 
 ```mermaid
 classDiagram
@@ -331,7 +276,7 @@ classDiagram
     }
 
     class DependencyInjector~P~ {
-        -DiProviders~P~ _diProviders
+        -DiProvider~P~ _DiProvider
         -List~DiRegistrar~ _registrars
         -DiResolver _resolver
         -DiObserver? _observer
@@ -368,7 +313,7 @@ classDiagram
         #asyncAction~T~() DiAction
     }
 
-    class DiProviders~T~ {
+    class DiProvider~T~ {
         <<interface>>
         +providers() List~T~
         +wrap~R~(child) R
@@ -395,13 +340,14 @@ classDiagram
     InjectorEnvironment --> DependencyInjector : owns
     DependencyInjector --> DiResolver : uses
     DependencyInjector --> DiRegistrar : orchestrates
-    DependencyInjector --> DiProviders : wraps UI
+    DependencyInjector --> DiProvider : wraps UI
     DependencyInjector --> DiObserver : notifies
     DiRegistrar --> DiPriority : categorizes actions
     DiRegistrar --> DiResolver : registers into
+
 ```
 
-### 4.3 Boot Sequence
+### Boot Sequence
 
 ```mermaid
 sequenceDiagram
@@ -412,7 +358,7 @@ sequenceDiagram
     participant Reg as DiRegistrar[]
     participant Res as DiResolver
 
-    main->>Env: .production(stateManagement, resolver, registrars, observer)
+    main->>Env: .production(provider, resolver, registrars, observer)
     Env->>Env: onPreInit?.call()
     Env->>DI: new DependencyInjector(...)
     main->>DI: await init()
@@ -432,23 +378,19 @@ sequenceDiagram
     end
 
     main->>DI: inject(child: MyApp())
-    DI->>DI: _diProviders.wrap(child: MyApp())
+    DI->>DI: _DiProvider.wrap(child: MyApp())
+
 ```
 
----
+## Key Design Patterns ### Ownership Tracking (`_DiOwnerKey`)
 
-## 5. Key Design Patterns
+Each `DiRegistrar` tracks its own registrations with a `_DiOwnerKey(Type, instanceName?)` composite key mapped to `DiPriority`. This enables:
 
-### 5.1 Ownership Tracking (`_DiOwnerKey`)
+* **Granular reset:** `resetByPriority()` only removes types owned at that priority.
+* **Module isolation:** `resetRegistrar()` clears only that registrar's types.
+* **Named instance support:** Two registrations of `IStorage` with different names are independent.
 
-Each `DiRegistrar` tracks its own registrations with a `_DiOwnerKey(Type, instanceName?)` composite key
-mapped to `DiPriority`. This enables:
-
-- **Granular reset:** `resetByPriority()` only removes types owned at that priority.
-- **Module isolation:** `resetRegistrar()` clears only that registrar's types.
-- **Named instance support:** Two registrations of `IStorage` with different names are independent.
-
-### 5.2 Record Types for Actions
+### Record Types for Actions
 
 `DiAction` is a Dart 3 record type, not a class. This keeps it lightweight and immutable:
 
@@ -458,31 +400,29 @@ typedef DiAction = ({
   DiPriority priority,
   bool isAsync,
 });
+
 ```
 
-### 5.3 No Runtime Dependencies
+### No Runtime Dependencies
 
 The package has **zero runtime dependencies**. This is intentional:
-- `DiResolver` is an interface — the consumer brings their own `get_it` adapter.
-- `DiProviders` is generic — the consumer brings their own `provider` / `flutter_bloc` wrapper.
-- Only `test`, `lints`, `coverage`, and `commitlint_cli` are dev dependencies.
 
----
+* `DiResolver` is an interface — the consumer brings their own `get_it` adapter.
+* `DiProvider` is generic — the consumer brings their own `provider` / `flutter_bloc` wrapper.
+* Only `test`, `lints`, `coverage`, and `commitlint_cli` are dev dependencies.
 
-## 6. Test Architecture
-
-### 6.1 Test Fakes
-
+## Test Architecture
+### Test Fakes
 | Fake | File | Purpose |
-|------|------|---------|
-| `FakeResolver` | [`test/fakes/fake_resolver.dart`](test/fakes/fake_resolver.dart) | In-memory `DiResolver` using `Map<_Key, Object>` — no third-party deps |
-| `FakeObserver` | [`test/fakes/fake_observer.dart`](test/fakes/fake_observer.dart) | Test spy recording all lifecycle events in ordered lists |
-| Fixtures | [`test/fakes/fixtures.dart`](test/fakes/fixtures.dart) | Fake types (`FakeStorage`, `FakeService`, etc.) and preconfigured registrars |
+| --- | --- | --- |
+| `FakeResolver` | [`test/fakes/fake_resolver.dart`](https://www.google.com/search?q=test/fakes/fake_resolver.dart) | In-memory `DiResolver` using `Map<_Key, Object>` — no third-party deps |
+| `FakeObserver` | [`test/fakes/fake_observer.dart`](https://www.google.com/search?q=test/fakes/fake_observer.dart) | Test spy recording all lifecycle events in ordered lists |
+| Fixtures | [`test/fakes/fixtures.dart`](https://www.google.com/search?q=test/fakes/fixtures.dart) | Fake types (`FakeStorage`, `FakeService`, etc.) and preconfigured registrars |
 
-### 6.2 Fixture Registrars
+### Fixture Registrars
 
 | Registrar | What it tests |
-|-----------|--------------|
+| --- | --- |
 | `FullStackRegistrar` | One sync type per priority (all 5 levels) |
 | `CoreOnlyRegistrar` | Single-layer registration |
 | `AsyncServiceRegistrar` | Async factory at service level |
@@ -493,36 +433,40 @@ The package has **zero runtime dependencies**. This is intentional:
 | `ConfigRegistrar` | Core config for cross-layer dependency tests |
 | `FailingAsyncApiClientRegistrar` | Fails at network while depending on core — multi-level error test |
 
-### 6.3 Test Files
+### Test Files
 
 | File | Coverage Target |
-|------|----------------|
-| [`test/dependency_injector_test.dart`](test/dependency_injector_test.dart) | `init()`, observer events, `resetByPriority()`, `reinitializeByPriority()`, `resetRegistrar()`, resolver exposure |
-| [`test/injector_environment_test.dart`](test/injector_environment_test.dart) | Singleton lifecycle, production/test factories, `reset()`, `StateError` on uninitialized access |
-| [`test/domain/registrar_test.dart`](test/domain/registrar_test.dart) | Action builders, ownership tracking, partial reset, named instances |
-| [`test/domain/resolver_test.dart`](test/domain/resolver_test.dart) | `FakeResolver` contract compliance — all `DiResolver` methods |
+| --- | --- |
+| [`test/dependency_injector_test.dart`](https://www.google.com/search?q=test/dependency_injector_test.dart) | `init()`, observer events, `resetByPriority()`, `reinitializeByPriority()`, `resetRegistrar()`, resolver exposure |
+| [`test/injector_environment_test.dart`](https://www.google.com/search?q=test/injector_environment_test.dart) | Singleton lifecycle, production/test factories, `reset()`, `StateError` on uninitialized access |
+| [`test/domain/registrar_test.dart`](https://www.google.com/search?q=test/domain/registrar_test.dart) | Action builders, ownership tracking, partial reset, named instances |
+| [`test/domain/resolver_test.dart`](https://www.google.com/search?q=test/domain/resolver_test.dart) | `FakeResolver` contract compliance — all `DiResolver` methods |
 
-### 6.4 NoOpProviders Pattern
-
-Tests use a minimal `DiProviders` stub that passes through the child unchanged:
+### EmptyProviders Pattern For pure Dart applications (non-Flutter) or testing environments where there is no widget tree to wrap, use the `EmptyProviders` implementation. This pattern simply passes through the child unchanged and returns an empty list of dependencies.
 
 ```dart
-class _NoopProviders implements DiProviders<Object> {
+import '../../di_foundation.dart';
+
+/// A no-op implementation of [DiProvider] for pure Dart applications.
+/// Since there is no widget tree to wrap, this simply passes through
+/// the child unchanged.
+class EmptyProviders<P extends Object> implements DiProvider<P> {
+  /// Default constructor
+  const EmptyProviders();
+
   @override
-  List<Object> providers() => [];
+  List<P> providers() => [];
 
   @override
   R wrap<R>({required R child}) => child;
 }
+
 ```
 
-This pattern is also used for pure-Dart (non-Flutter) applications.
+This ensures that the Dependency Injection foundation remains fully functional even in environments completely detached from Flutter's UI rendering pipeline.
 
----
-
-## 7. Integration Points — How Consumers Use This Package
-
-### 7.1 Implementing `DiResolver` (Service Locator Adapter)
+## Integration Points 
+### Implementing `DiResolver` (Service Locator Adapter)
 
 The consumer creates a concrete `DiResolver` wrapping their preferred DI library:
 
@@ -541,27 +485,29 @@ class GetItResolver implements DiResolver {
 
   // ... all other DiResolver methods delegating to GetIt
 }
+
 ```
 
-### 7.2 Implementing `DiProviders<T>` (State Management Wrapper)
+### Implementing `DiProvider<T>` (State Management Wrapper)
 
-The consumer creates a `DiProviders` that wraps the widget tree with their state management:
+The consumer creates a `DiProvider` that wraps the widget tree with their state management:
 
 ```dart
 // Example: flutter_bloc
-class AppProviders implements DiProviders<BlocProvider> {
+class AppProviders implements DiProvider<BlocProvider> {
   @override
   List<BlocProvider> providers() => [
-    BlocProvider<NotesCubit>(create: (_) => InjectorEnvironment.instance.di.resolver.get<NotesCubit>()),
+    BlocProvider<NotesCubit>(create: (_) => NotesCubit(repo: InjectorEnvironment.instance.di.resolver.get<INoteRepository>())),
   ];
 
   @override
   R wrap<R>({required R child}) =>
       MultiBlocProvider(providers: providers(), child: child as Widget) as R;
 }
+
 ```
 
-### 7.3 Creating `DiRegistrar` Modules
+### Creating `DiRegistrar` Modules
 
 ```dart
 class RepositoryRegistrar extends DiRegistrar {
@@ -575,14 +521,15 @@ class RepositoryRegistrar extends DiRegistrar {
     ),
   ];
 }
+
 ```
 
-### 7.4 Application Entry Point
+### Application Entry Point
 
 ```dart
 void main() async {
   final env = InjectorEnvironment.production(
-    stateManagement: AppProviders(),
+    provider: AppProviders(),
     resolver: GetItResolver(),
     registrars: [
       CoreRegistrar(),
@@ -598,32 +545,32 @@ void main() async {
   await env.di.init();
   runApp(env.di.inject(child: const MyApp()));
 }
+
 ```
 
----
+## Development Workflow 
 
-## 8. Development Workflow
+### Makefile Commands Reference 
 
-### Makefile targets
-
-| Target | Command |
-|--------|---------|
-| Run tests | `make test` |
-| Coverage | `make coverage` |
-| Lint | `dart analyze` |
-| Format | `dart format .` |
+| Target | Command | Description |
+| :--- | :--- | :--- |
+| **Fetch Dependencies** | `make get` | Fetches package dependencies (`dart pub get`). |
+| **Format Code** | `make format` | Formats Dart source code in the current directory. |
+| **Format Check** | `make format-check` | Checks if code formatting is correct without modifying files. |
+| **Lint / Analyze** | `make analyze` | Runs static analysis treating warnings as fatal errors. |
+| **Run Tests** | `make test` | Runs project unit tests. |
+| **Coverage** | `make coverage` | Runs tests and generates a readable LCOV coverage report. |
+| **Full Validation** | `make check` | Sequentially runs format check, static analysis, and unit tests. |
+| **Clean Project** | `make clean` | Removes build artifacts, caches, and temporary files. |
+| **Bump Version** | `make bump-version VERSION=M.m.p DATE=yyyy-mm-dd` | Automates updating project version and release date across tracked files. |
 
 ### Commit conventions
 
 Uses `commitlint_cli` with conventional commits (`feat:`, `fix:`, `docs:`, etc.).
 Git hooks are configured in `.githooks/`.
 
----
+## Current Limitations & Future Work * **No built-in `DiResolver` implementation** — consumers must bring their own adapter (by design).
 
-## 9. Current Limitations & Future Work
-
-- **No built-in `DiResolver` implementation** — consumers must bring their own adapter (by design).
-- **No built-in `DiProviders` implementation** — consumers must create their own for their state management library.
-- **Examples not yet implemented** — only `example/plan.md` exists with the architectural plan.
-- **No scoped/transient registrations** — currently only singleton patterns (lazy, eager, async).
-- **No auto-dispose** — consumers must manually manage lifecycle via `resetByPriority()` / `resetRegistrar()`.
+* **Flutter Examples Pending** — Only `example/greeter_dart` is currently available to showcase pure Dart usage using the `EmptyProviders` pattern. Flutter-specific UI integration examples will be added in a future release.
+* **No scoped/transient registrations** — The framework currently supports singleton patterns only (lazy, eager, and asynchronous).
+* **No auto-dispose** — Automated lifecycle management is not built-in; consumers must manually manage instances using `resetByPriority()` or `resetRegistrar()`.
