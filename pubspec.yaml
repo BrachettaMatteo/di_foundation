@@ -1,6 +1,6 @@
 name: di_foundation
 description: A robust, phased, and modular dependency injection orchestrator for Dart and Flutter.
-version: 0.1.8
+version: 0.1.9
 homepage: https://github.com/BrachettaMatteo/di_foundation
 repository: https://github.com/BrachettaMatteo/di_foundation
 issue_tracker: https://github.com/BrachettaMatteo/di_foundation/issues

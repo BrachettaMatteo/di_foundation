@@ -6,6 +6,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ---
+## [0.1.9] - 2026-06-15
+
+### Fixed
+- **Architecture:** Sorted disordered imports (`directives_ordering`) in `DependencyInjector`.
+
+### Documentation
+- **Examples & Guides:** Fixed outdated code examples and obsolete parameters across README, ARCHITECTURE.md, and Dart docs (Closes #17).
+- **ARCHITECTURE.md:** Integrated real-world code documentation for the `EmptyProviders` pattern.
+
 ## [0.1.8] - 2026-06-15
 ### Fixed
 - Gate release workflow on CI passing before creating GitHub release

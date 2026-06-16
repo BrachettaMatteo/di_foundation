@@ -8,7 +8,7 @@
   <a href="https://github.com/BrachettaMatteo/di_foundation/actions/workflows/ci.yml">
     <img src="https://github.com/BrachettaMatteo/di_foundation/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI status badge"/>
   </a>
-  <img src="https://img.shields.io/badge/Version-0.1.8-yellow?style=flat" alt="yellow badge illustrated current version 0.1.8 of project"/> 
+  <img src="https://img.shields.io/badge/Version-0.1.9-yellow?style=flat" alt="yellow badge illustrated current version 0.1.9 of project"/> 
   <a href="./LICENSE">
     <img src="https://img.shields.io/badge/license-MIT-green?style=flat" alt="MIT license badge"/>
   </a>
@@ -53,7 +53,7 @@ dependencies:
   di_foundation:
     git:
       url: https://github.com/BrachettaMatteo/di_foundation.git
-      ref: v0.1.8
+      ref: v0.1.9
 ```
 
 
