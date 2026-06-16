@@ -1,4 +1,4 @@
-/// Contract for supplying state management providers to the widget tree.
+/// Contract for supplying state management provider to the widget tree.
 ///
 /// [T] represents the specific provider type utilized by the current framework
 /// (e.g., `BlocProvider` in Flutter). Keeping [T] generic decouples this
