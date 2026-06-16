@@ -139,7 +139,7 @@ void main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
   final env = InjectorEnvironment.production(
-    stateManagement: AppProviders(), // Your abstract provider configuration
+    provider: AppProviders(), // Your abstract provider configuration
     resolver: GetItResolver(),       // The bridge implementation declared above
     registrars: [CoreRegistrar(), FeatureRegistrar()],
     observer: ConsoleObserver(),     // Optional telemetry logger
@@ -197,7 +197,7 @@ void main() {
   setUp(() {
     // Instantiates an isolated context completely independent from production
     InjectorEnvironment.test(
-      stateManagement: FakeProviders(),
+      provider: FakeProviders(),
       resolver: FakeResolver(),
       registrars: [FakeRegistrar()],
     );

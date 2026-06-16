@@ -1,9 +1,9 @@
-import './defaults/empty_providers.dart';
 import './domain/observer.dart';
 import './domain/priority.dart';
 import './domain/provider.dart';
 import './domain/registrar.dart';
 import './domain/resolver.dart';
+import 'defaults/empty_provider.dart';
 
 /// The central orchestration engine of the Dependency Injection (DI) ecosystem.
 ///
@@ -19,8 +19,8 @@ import './domain/resolver.dart';
 ///   WidgetsFlutterBinding.ensureInitialized();
 ///
 ///   final di = DependenciesInjector(
-///     providers: AppProviders(),
 ///     resolver: GetItResolver(),
+///     provider: AppProviders(),
 ///     registrars: [CoreRegistrar(), NetworkRegistrar(), FeatureRegistrar()],
 ///     observer: ConsoleObserver(), // optional
 ///   );
@@ -53,12 +53,10 @@ class DependencyInjector<P extends Object> {
     DiProvider<P>? provider,
     List<DiRegistrar>? registrars,
     DiObserver? observer,
-  })  : _diProvider = provider ?? EmptyProviders(),
+  })  : _diProvider = provider ?? EmptyProvider(),
         _resolver = resolver,
         _registrars = registrars ?? [],
         _observer = observer;
-
-  // ─── Boot ────────────────────────────────────────────────────────────────
 
   /// Executes the sequential bootstrapping routine across all architectural layers.
   ///
@@ -78,13 +76,13 @@ class DependencyInjector<P extends Object> {
       _observer?.onPhaseStart(priority);
 
       try {
-        // Step 1: Synchronous registration phase
+        // Synchronous registration phase
         for (final registrar in _registrars) {
           registrar.register(priority, _resolver, observer: _observer);
         }
         await _resolver.allReady();
 
-        // Step 2: Asynchronous registration phase executed concurrently
+        // Asynchronous registration phase executed concurrently
         await Future.wait(
           _registrars.map(
             (r) => r.registerAsync(priority, _resolver, observer: _observer),
@@ -101,8 +99,6 @@ class DependencyInjector<P extends Object> {
     }
   }
 
-  // ─── Resolution ──────────────────────────────────────────────────────────
-
   /// Exposes the underlying [DiResolver] to allow manual service location if needed.
   DiResolver get resolver => _resolver;
 
@@ -110,8 +106,6 @@ class DependencyInjector<P extends Object> {
   ///
   /// Typically used at the root of the application to inject the dependency context.
   R inject<R>({required R child}) => _diProvider.wrap<R>(child: child);
-
-  // ─── Granular reset ───────────────────────────────────────────────────────
 
   /// Unregisters only the types that each registrar owns at the specified [priority].
   ///
